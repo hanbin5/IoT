@@ -57,7 +57,8 @@ public class Recorder extends Service implements SensorEventListener {
                 .setContentTitle("센서 수집").setContentText("수집 상태를 보려면 누르세요").setContentIntent(open).setOngoing(true).build());
         try {
             endpoint = intent.getStringExtra("url");
-            session = UUID.randomUUID().toString();
+            Instant capturedAt = Instant.now();
+            session = Recordings.open(this).newSessionName(capturedAt);
             android.content.SharedPreferences prefs = getSharedPreferences("settings",0);
             device = prefs.getString("device",null);
             if (device == null) {
@@ -65,7 +66,7 @@ public class Recorder extends Service implements SensorEventListener {
                 prefs.edit().putString("device",device).apply();
             }
             meta = new JSONObject().put("source","android-app").put("model",Build.MANUFACTURER+" "+Build.MODEL)
-                    .put("system","Android "+Build.VERSION.RELEASE).put("startedAt",Instant.now().toString());
+                    .put("system","Android "+Build.VERSION.RELEASE).put("startedAt",capturedAt.toString()).put("recordingName",session);
             Recordings.open(this).begin(session,device,meta,endpoint);
             started = lastTick = SystemClock.elapsedRealtime();
             offset = System.currentTimeMillis()*1000000L - SystemClock.elapsedRealtimeNanos();

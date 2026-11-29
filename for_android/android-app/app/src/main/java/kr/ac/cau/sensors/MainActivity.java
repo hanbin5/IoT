@@ -104,12 +104,63 @@ public class MainActivity extends Activity {
                     String[] ids = items.keySet().toArray(new String[0]);
                     String[] labels = items.values().toArray(new String[0]);
                     boolean[] checked = new boolean[ids.length];
-                    android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
-                        .setTitle("측정 선택 ("+ids.length+"개)")
-                        .setMultiChoiceItems(labels,checked,(d,index,value) -> checked[index] = value)
-                        .setPositiveButton("내보내기",null)
-                        .setNeutralButton("삭제",null)
-                        .setNegativeButton("닫기",null).create();
+                    float density = getResources().getDisplayMetrics().density;
+
+                    LinearLayout panel = new LinearLayout(this);
+                    panel.setOrientation(LinearLayout.VERTICAL);
+
+                    int padding = Math.round(12 * density);
+                    panel.setPadding(padding, 0, padding, 0);
+
+// 분석 버튼은 스크롤 목록 밖에 배치합니다.
+                    Button analyze = new Button(this);
+                    analyze.setText("선택한 측정 분석 (1개)");
+                    panel.addView(analyze, new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                    ));
+
+// 목록 자체만 스크롤하도록 높이를 제한합니다.
+                    ListView recordingList = new ListView(this);
+                    recordingList.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
+                    recordingList.setAdapter(new ArrayAdapter<>(
+                            this,
+                            android.R.layout.simple_list_item_multiple_choice,
+                            labels
+                    ));
+
+                    recordingList.setOnItemClickListener((parent, view, position, itemId) -> {
+                        checked[position] = recordingList.isItemChecked(position);
+                    });
+
+                    int listHeight = Math.min(
+                            Math.round(320 * density),
+                            Math.round(getResources().getDisplayMetrics().heightPixels * 0.35f)
+                    );
+
+                    panel.addView(recordingList, new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            listHeight
+                    ));
+
+                    android.app.AlertDialog dialog =
+                            new android.app.AlertDialog.Builder(this)
+                                    .setTitle("측정 선택 (" + ids.length + "개)")
+                                    .setView(panel)
+                                    .setPositiveButton("내보내기", null)
+                                    .setNeutralButton("삭제", null)
+                                    .setNegativeButton("닫기", null)
+                                    .create();
+                    analyze.setOnClickListener(v -> {
+                        java.util.ArrayList<String> selected = selection(ids,checked);
+                        if (selected.size()!=1) {
+                            if(selected.size()>1)Toast.makeText(this,"분석할 측정 하나만 선택하세요",Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        String id=selected.get(0);
+                        dialog.dismiss();
+                        startActivity(new Intent(this,AnalysisActivity.class).putExtra("session",id).putExtra("label",items.get(id)));
+                    });
                     dialog.setOnShowListener(d -> {
                         dialog.getButton(-1).setOnClickListener(v -> {
                             java.util.ArrayList<String> selected = selection(ids,checked);
@@ -118,7 +169,7 @@ public class MainActivity extends Activity {
                             dialog.dismiss();
                             startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
                                 .addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
-                                .putExtra(Intent.EXTRA_TITLE,"sensor-recordings.zip"),1);
+                                .putExtra(Intent.EXTRA_TITLE,exportIds.size()==1 ? exportIds.get(0)+".zip" : "sensor-recordings_"+java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"))+".zip"),1);
                         });
                         dialog.getButton(-3).setOnClickListener(v -> {
                             java.util.ArrayList<String> selected = selection(ids,checked);

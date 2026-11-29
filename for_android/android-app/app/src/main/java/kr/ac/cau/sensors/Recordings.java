@@ -14,14 +14,63 @@ final class Recordings extends SQLiteOpenHelper {
         if (instance == null) instance = new Recordings(c.getApplicationContext());
         return instance;
     }
-    private Recordings(Context c) { super(c,"recordings.db",null,1); setWriteAheadLoggingEnabled(true); }
+    private Recordings(Context c) { super(c,"recordings.db",null,2); setWriteAheadLoggingEnabled(true); }
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE sessions(s TEXT PRIMARY KEY, device TEXT, meta TEXT, url TEXT)");
         db.execSQL("CREATE TABLE batches(id INTEGER PRIMARY KEY, s TEXT, payload TEXT, n INTEGER, sent INTEGER DEFAULT 0)");
         db.execSQL("CREATE INDEX pending ON batches(sent,id)");
         db.execSQL("CREATE INDEX session_order ON batches(s,id)");
+        cacheTable(db);
     }
-    @Override public void onUpgrade(SQLiteDatabase db,int oldVersion,int newVersion) {}
+    private static void cacheTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS analysis_cache(s TEXT PRIMARY KEY, signature TEXT, result BLOB)");
+    }
+    @Override public void onUpgrade(SQLiteDatabase db,int oldVersion,int newVersion) { cacheTable(db); }
+    synchronized String newSessionName(java.time.Instant instant) {
+        String base=instant.atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss_SSS_xx"));
+        String name=base;int suffix=2;
+        while(true){try(Cursor c=getReadableDatabase().rawQuery("SELECT 1 FROM sessions WHERE s=?",new String[]{name})){
+            if(!c.moveToFirst())return name;
+        }name=base+"_"+(suffix++);}
+    }
+    MotionAnalysis.Result analyze(String id) throws Exception {
+        SQLiteDatabase db=getReadableDatabase();String signature;
+        try(Cursor c=db.rawQuery("SELECT COUNT(*),COALESCE(MAX(id),0),COALESCE(SUM(n),0) FROM batches WHERE s=?",new String[]{id})){
+            c.moveToFirst();signature=MotionAnalysis.VERSION+":"+c.getLong(0)+":"+c.getLong(1)+":"+c.getLong(2);
+        }
+        try(Cursor c=db.rawQuery("SELECT result FROM analysis_cache WHERE s=? AND signature=?",new String[]{id,signature})){
+            if(c.moveToFirst())try{return MotionAnalysis.Result.decode(c.getBlob(0));}catch(IOException invalid){/* Rebuild derived data. */}
+        }
+        java.util.List<MotionAnalysis.Sample> motion=new java.util.ArrayList<>(),baro=new java.util.ArrayList<>();
+        try(Cursor c=db.rawQuery("SELECT payload FROM batches WHERE s=? ORDER BY id",new String[]{id})){
+            while(c.moveToNext()){
+                if(Thread.currentThread().isInterrupted())throw new InterruptedException();
+                JSONArray batch=new JSONArray(c.getString(0));
+                for(int i=0;i<batch.length();i++){
+                    JSONObject row=batch.getJSONObject(i),v=row.getJSONObject("values");long t=row.getLong("time");
+                    if("motion".equals(row.getString("name"))){
+                        double gx=v.getDouble("grav_x"),gy=v.getDouble("grav_y"),gz=v.getDouble("grav_z");
+                        double norm=Math.sqrt(gx*gx+gy*gy+gz*gz);
+                        double vertical=(v.getDouble("acc_x")*gx+v.getDouble("acc_y")*gy+v.getDouble("acc_z")*gz)/norm;
+                        motion.add(new MotionAnalysis.Sample(t,vertical,0));
+                    }else if("barometer".equals(row.getString("name"))){
+                        double pressure=v.getDouble("pressure_hpa");
+                        if(!Double.isFinite(pressure)||pressure<=0)throw new IOException("유효하지 않은 기압 값");
+                        baro.add(new MotionAnalysis.Sample(t,v.getDouble("rel_alt_m"),pressure));
+                    }
+                    if(motion.size()+baro.size()>2000000)throw new IOException("측정이 너무 큽니다. 짧게 나누어 측정하세요");
+                }
+            }
+        }
+        MotionAnalysis.Result result=MotionAnalysis.analyze(motion,baro);
+        if(Thread.currentThread().isInterrupted())throw new InterruptedException();
+        byte[] bytes=result.encode();
+        // Cache failure must not prevent viewing successfully computed results.
+        try { db.execSQL("INSERT OR REPLACE INTO analysis_cache(s,signature,result) SELECT s,?,? FROM sessions WHERE s=?",new Object[]{signature,bytes,id}); }
+        catch(SQLiteException ignored) {}
+        return result;
+    }
+
     void begin(String session,String device,JSONObject meta,String url) {
         getWritableDatabase().execSQL("INSERT INTO sessions VALUES(?,?,?,?)",new Object[]{session,device,meta.toString(),url});
     }
@@ -50,6 +99,7 @@ final class Recordings extends SQLiteOpenHelper {
         db.beginTransaction();
         try {
             for (String id : selected) {
+                db.delete("analysis_cache","s=?",new String[]{id});
                 db.delete("batches","s=?",new String[]{id});
                 db.delete("sessions","s=?",new String[]{id});
             }
