@@ -5,7 +5,7 @@ web-sensor/data는 server.py가 받은 그대로라 공개 저장소에 올리�
 이 스크립트로 팀원의 측정 폴더(estimator/measurement/<녹화>/)와 같은 구조로 옮겨 쓰고 커밋한다.
 다시 돌리면 새 녹화를 더하고, 라벨을 고친 녹화는 새로 쓴다. 팀원의 녹화 폴더(stair_up 등)는 건드리지 않는다.
 
-- 고르는 녹화: 수집 앱 폴더(<시작 시각>-app) 가운데 DATASET_START 이후이고 시뮬레이터가 아닌 것
+- 고르는 녹화: 수집 앱 폴더(<시작 시각>-app) 가운데 DATASET_START 이후이고, 시뮬레이터가 아니고, SKIP에 없는 것
 - motion.csv, barometer.csv: 열 순서를 팀원 녹화와 같게 고정하고(앱이 보내는 순서는 녹화마다 다르다) 시각 순으로
   정렬한다. 같은 시각의 행은 처음 것만 둔다 (web-sensor/recordings.py의 load()와 같은 규칙)
 - label.csv: 그대로 복사한다 (팀원 녹화에는 없는 파일이다. time, label: 그 시각부터 다음 행까지의 동작)
@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "web-sensor" / "data"
 TARGET = ROOT / "estimator" / "measurement"
 DATASET_START = "20261124"  # 11월 2·3일(Safari)과 11일(짧은 앱 시험) 녹화는 시험용이라 뺀다 (analysis/baseline.py와 같다)
+SKIP = {"20261130-105703-app"}  # 2초 만에 멈추고 3초 뒤 105706으로 다시 시작한 녹화
 STAMP = re.compile(r"(\d{8})-\d{6}-app")
 SIMULATORS = {"arm64", "x86_64"}  # 시뮬레이터에서 녹화하면 meta.json의 model이 이렇게 나온다
 DROP_META = {"deviceId"}
@@ -83,7 +84,7 @@ def main():
     names = set()
     for src in sorted(SOURCE.iterdir()):
         match = STAMP.fullmatch(src.name)
-        if not match or match.group(1) < DATASET_START or not (src / "motion.csv").exists():
+        if not match or match.group(1) < DATASET_START or src.name in SKIP or not (src / "motion.csv").exists():
             continue
         if json.loads((src / "meta.json").read_text()).get("model") in SIMULATORS:
             continue
