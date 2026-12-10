@@ -10,6 +10,11 @@ __pycache__/
 xcuserdata/
 DerivedData/
 
+# Android (Gradle)
+.gradle/
+for_android/**/build/
+local.properties
+
 # 과제 원본 슬라이드: 교수님 자료라 공개 저장소에는 올리지 않고 로컬에만 둔다
 About term project.pdf
 
