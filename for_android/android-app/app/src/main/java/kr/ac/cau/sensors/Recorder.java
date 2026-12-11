@@ -16,6 +16,7 @@ public class Recorder extends Service implements SensorEventListener {
     public static volatile String phase = "idle", report = "대기 중";
     private final Handler loop = new Handler(Looper.getMainLooper());
     private final ExecutorService disk = Executors.newSingleThreadExecutor();
+    private final ScheduledExecutorService liveUpload = Executors.newSingleThreadScheduledExecutor();
     private JSONArray pending = new JSONArray();
     private final Map<Integer,float[]> latest = new HashMap<>();
     private final List<String> missing = new ArrayList<>();
@@ -73,6 +74,8 @@ public class Recorder extends Service implements SensorEventListener {
             wake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"SensorCollector:capture");
             wake.acquire();
             phase = "recording";
+            if (endpoint != null) liveUpload.scheduleWithFixedDelay(
+                () -> UploadWorker.sendPending(getApplicationContext(),session,64), 0, 500, TimeUnit.MILLISECONDS);
             hasGravity = listen(Sensor.TYPE_GRAVITY,"중력(가속도계 추정으로 대체)",10000);
             listen(Sensor.TYPE_GYROSCOPE,"자이로",10000);
             listen(Sensor.TYPE_ROTATION_VECTOR,"자세",10000);
@@ -81,7 +84,7 @@ public class Recorder extends Service implements SensorEventListener {
             boolean baro = listen(Sensor.TYPE_PRESSURE,"기압계",10000);
             if (!motion && !baro) { finish("수집 가능한 센서가 없습니다"); return START_NOT_STICKY; }
             publish("수집 중");
-            loop.postDelayed(tick,1000);
+            loop.postDelayed(tick,500);
         } catch (Exception ex) { finish("시작 실패 · "+ex.getMessage()); }
         return START_NOT_STICKY;
     }
@@ -153,7 +156,7 @@ public class Recorder extends Service implements SensorEventListener {
             lastTick = now;
             persist(false);
             publish("수집 중");
-            loop.postDelayed(this,1000);
+            loop.postDelayed(this,500);
         }
     };
 
@@ -203,6 +206,7 @@ public class Recorder extends Service implements SensorEventListener {
         loop.removeCallbacksAndMessages(null);
         sensors.unregisterListener(this);
         if (wake != null && wake.isHeld()) wake.release();
+        liveUpload.shutdownNow();
         disk.shutdown();
         phase = "idle";
         super.onDestroy();

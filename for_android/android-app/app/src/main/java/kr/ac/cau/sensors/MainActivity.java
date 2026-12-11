@@ -29,15 +29,15 @@ public class MainActivity extends Activity {
         scroll.addView(form);
         setContentView(scroll);
         TextView title = new TextView(this);
-        title.setText("센서 수집");
+        title.setText("실시간 센서 수집");
         title.setTextSize(28);
         form.addView(title);
         upload = new CheckBox(this);
-        upload.setText("네트워크 연결 시 서버에도 전송");
+        upload.setText("노트북에 실시간 전송 (휴대폰에도 저장)");
         upload.setChecked(getSharedPreferences("settings",0).getBoolean("upload",false));
         form.addView(upload);
         TextView label = new TextView(this);
-        label.setText("서버 주소");
+        label.setText("노트북 주소: http://IPv4:8000/app");
         form.addView(label);
         address = new EditText(this);
         address.setId(View.generateViewId());
@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
         form.addView(status);
         TextView help = new TextView(this);
         help.setPadding(0,pad,0,0);
-        help.setText("화면을 꺼도 수집합니다. 측정 후 중지를 누르고 CSV ZIP을 내보낼 수 있습니다.");
+        help.setText("노트북 live-monitor/server.py 실행 → 전송 체크 → 노트북 주소 입력. 1층에서 수집 시작 후 3초 이상 정지한 다음 이동하세요. 화면을 꺼도 수집하며 결과는 노트북 브라우저에서 확인합니다. 앱 버전 1.2");
         form.addView(help);
         action.setOnClickListener(v -> {
             Intent intent = new Intent(this,Recorder.class);
@@ -104,53 +104,24 @@ public class MainActivity extends Activity {
                     String[] ids = items.keySet().toArray(new String[0]);
                     String[] labels = items.values().toArray(new String[0]);
                     boolean[] checked = new boolean[ids.length];
-                    float density = getResources().getDisplayMetrics().density;
-
-                    LinearLayout panel = new LinearLayout(this);
-                    panel.setOrientation(LinearLayout.VERTICAL);
-
-                    int padding = Math.round(12 * density);
-                    panel.setPadding(padding, 0, padding, 0);
-
-// 분석 버튼은 스크롤 목록 밖에 배치합니다.
                     Button analyze = new Button(this);
                     analyze.setText("선택한 측정 분석 (1개)");
-                    panel.addView(analyze, new LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT
-                    ));
-
-// 목록 자체만 스크롤하도록 높이를 제한합니다.
-                    ListView recordingList = new ListView(this);
-                    recordingList.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
-                    recordingList.setAdapter(new ArrayAdapter<>(
-                            this,
-                            android.R.layout.simple_list_item_multiple_choice,
-                            labels
-                    ));
-
-                    recordingList.setOnItemClickListener((parent, view, position, itemId) -> {
-                        checked[position] = recordingList.isItemChecked(position);
-                    });
-
-                    int listHeight = Math.min(
-                            Math.round(320 * density),
-                            Math.round(getResources().getDisplayMetrics().heightPixels * 0.35f)
-                    );
-
-                    panel.addView(recordingList, new LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            listHeight
-                    ));
-
-                    android.app.AlertDialog dialog =
-                            new android.app.AlertDialog.Builder(this)
-                                    .setTitle("측정 선택 (" + ids.length + "개)")
-                                    .setView(panel)
-                                    .setPositiveButton("내보내기", null)
-                                    .setNeutralButton("삭제", null)
-                                    .setNegativeButton("닫기", null)
-                                    .create();
+                    LinearLayout panel=new LinearLayout(this);
+                    panel.setOrientation(LinearLayout.VERTICAL);
+                    panel.addView(analyze);
+                    ListView list=new ListView(this);
+                    list.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
+                    list.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_list_item_multiple_choice,labels));
+                    list.setOnItemClickListener((parent,view,position,itemId)->checked[position]=list.isItemChecked(position));
+                    int height=Math.min(Math.round(320*getResources().getDisplayMetrics().density),
+                        Math.round(getResources().getDisplayMetrics().heightPixels*.35f));
+                    panel.addView(list,new LinearLayout.LayoutParams(-1,height));
+                    android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
+                        .setTitle("측정 선택 ("+ids.length+"개)")
+                        .setView(panel)
+                        .setPositiveButton("내보내기",null)
+                        .setNeutralButton("삭제",null)
+                        .setNegativeButton("닫기",null).create();
                     analyze.setOnClickListener(v -> {
                         java.util.ArrayList<String> selected = selection(ids,checked);
                         if (selected.size()!=1) {

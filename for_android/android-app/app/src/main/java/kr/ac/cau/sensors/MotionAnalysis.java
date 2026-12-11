@@ -7,7 +7,7 @@ import java.io.*;
 final class MotionAnalysis {
     static final int VERSION=1;
     static final double FLOOR_HEIGHT=3.502521675813155;
-    static final String[] LABELS={"정지","평지 걷기","계단 오르기","계단 내리기","엘리베이터"};
+    static final String[] LABELS={"정지","평지 걷기","계단 오르기","계단 내려가기","엘리베이터"};
     static class Sample {
         final long time; final double value, pressure;
         Sample(long t,double v,double p){time=t;value=v;pressure=p;}
