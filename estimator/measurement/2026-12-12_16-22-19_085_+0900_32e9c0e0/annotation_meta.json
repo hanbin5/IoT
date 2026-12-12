@@ -1,0 +1,78 @@
+{
+  "events": [
+    {
+      "id": "1e7de0bd72b64daaad4bf26d43b5bbdd",
+      "time": "1797060147421364014",
+      "label": "idle",
+      "source": "live",
+      "created_server_ns": "1797060156426497800",
+      "sync": {
+        "rtt_ms": 7.97998046875,
+        "browser_offset_ms": -422.736083984375,
+        "age_ms": 1458.2001953125
+      },
+      "edited": true
+    },
+    {
+      "id": "d9b8f97068af4c45a5ebcfc0d493e7a9",
+      "time": "1797060202870429688",
+      "label": "walk",
+      "source": "live",
+      "created_server_ns": "1797060211943440800",
+      "sync": {
+        "rtt_ms": 8.368896484375,
+        "browser_offset_ms": -423.0704345703125,
+        "age_ms": 26242.10009765625
+      },
+      "edited": true
+    },
+    {
+      "id": "8d79d32cf4144f7e81b3b669b7edcd48",
+      "time": "1797060212000156250",
+      "label": "elevator_down",
+      "source": "live",
+      "created_server_ns": "1797060221005804600",
+      "sync": {
+        "rtt_ms": 7.380126953125,
+        "browser_offset_ms": -422.7440185546875,
+        "age_ms": 6042.7998046875
+      },
+      "edited": true
+    },
+    {
+      "id": "f5ed6fb50f594b758bf7b8e0d9df3bc3",
+      "time": "1797060234298656250",
+      "label": "walk",
+      "source": "live",
+      "created_server_ns": "1797060243303045200",
+      "sync": {
+        "rtt_ms": 7.380126953125,
+        "browser_offset_ms": -422.7440185546875,
+        "age_ms": 28341.2998046875
+      },
+      "edited": true
+    },
+    {
+      "id": "56c73febecda4527b4bc296cb1814305",
+      "time": "1797060238689092041",
+      "label": "idle",
+      "source": "live",
+      "created_server_ns": "1797060247694786000",
+      "sync": {
+        "rtt_ms": 7.8798828125,
+        "browser_offset_ms": -422.508056640625,
+        "age_ms": 2737.900146484375
+      },
+      "edited": true
+    }
+  ],
+  "markers": [],
+  "phone_offset_ms": 0,
+  "reviewed": false,
+  "revision": 8,
+  "session_key": "32e9c0e07eb8e6bc3ae58eef",
+  "time_unit": "unix_epoch_nanoseconds",
+  "semantics": "each label holds until next change; before first is unlabelled; last ends at final sensor sample",
+  "clock_note": "browser/server midpoint sync only; phone clock offset is manual, not measured",
+  "sensor_files": "use dashboard export to snapshot all received sensor rows"
+}

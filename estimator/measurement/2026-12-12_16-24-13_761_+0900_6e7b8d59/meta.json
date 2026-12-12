@@ -1,0 +1,21 @@
+{
+  "source": "android-app",
+  "model": "samsung SM-S942N",
+  "system": "Android 17",
+  "startedAt": "2026-12-12T07:24:13.761794Z",
+  "recordingName": "2026-12-12_16-24-13_761_+0900",
+  "acousticRequested": true,
+  "wifiRequested": true,
+  "sessionId": "2026-12-12_16-24-13_761_+0900",
+  "deviceId": "58188fdd-93c5-4da6-ae8a-5166b5e9f246",
+  "exported_server_ns": "1797060452462159600",
+  "first_sensor_ns": "1797060253782013499",
+  "last_sensor_ns": "1797060412626449085",
+  "received_rows": {
+    "motion": 19867,
+    "barometer": 1987,
+    "echo": 159,
+    "sound": 793,
+    "wifi": 266
+  }
+}
