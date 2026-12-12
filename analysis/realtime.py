@@ -57,6 +57,8 @@ RIDE_STOP = 0.4  # 반대쪽 가속이 이만큼(m/s) 쌓이고 나서 잦아들
 BIAS_TIME = 20.0  # 가속도 편향을 배우는 시간 상수(초). 걸음(0.5초)이나 엘리베이터 가속(2~3초)보다 훨씬 길어 편향만 남는다
 BIAS_LIMIT = 0.3  # 편향으로 인정하는 가장 큰 값(m/s²)
 RIDE_SHAKE = 0.9  # 최근 1초의 가속도 크기(m/s²)가 이보다 크면 걷는 중이라 출발을 찾지 않는다
+HANDLED_TURN = math.radians(40)  # 최근 1초의 각속도 평균이 이보다 크면 폰을 만지거나 주머니에 넣고 빼는 중으로 본다
+RIDE_TRUST = 5.0  # 걷거나 폰을 만진 뒤 이만큼(초)은 확률만으로 엘리베이터라고 하지 않는다. 최근 4초의 기압 기울기와 기압이 늦는 1.1초를 합친 길이다
 STATIC_TURN = math.radians(15)  # 각속도가 초당 15도보다 작으면 폰이 가만히 있다고 본다 (A3의 기준)
 DOOR = 2.0  # 도착한 뒤 문이 열리는 동안으로 보고 엘리베이터에 넣는 시간(초)
 LANDING = 5.0  # 같은 방향 계단 사이의 이보다 짧은 걷기 라벨은 계단참으로 보고 계단에 합친다(초)
@@ -219,6 +221,8 @@ class Tracker:
         self.since_elevator = 99.0  # 마지막으로 엘리베이터라고 판단한 뒤 지난 시간(초)
         self.boarding = Boarding()
         self.ride = Ride()
+        self.disturbed = 0.0  # 마지막으로 걷거나 폰을 만진 시각
+        self.riding = False  # 지금의 엘리베이터 판단을 믿을 근거가 있었는지
         self.start_floor = self.floor = start_floor
         self.level0 = None  # 시작 층의 고도
         self.settle_until = -1.0
@@ -416,7 +420,26 @@ class Tracker:
             self.belief = np.full(6, 0.01)
             self.belief[3 if self.ride.sign > 0 else 4] = 0.95
             self.since_elevator = 0.0
-        return HIDDEN[int(self.belief.argmax())]
+        return self._check_ride(t, HIDDEN[int(self.belief.argmax())])
+
+    def _check_ride(self, t, state):
+        """근거 없는 엘리베이터를 정지로 바꾼다.
+
+        폰을 만지면 자기장 세기가 크게 변하고, 주머니에 넣으면 눌린 기압 때문에 높이가 1~2 m 튄다. SVM은 이것을
+        엘리베이터의 움직임으로 착각한다. 그래서 출발 가속을 찾았거나, 한동안 가만히 있었을 때만 엘리베이터로 믿는다.
+        확률(belief)은 고치지 않는다. 고치면 걷기 시작을 늦게 알아챈다.
+        """
+        recent = list(self.ring)[-int(FS):]
+        shake = math.sqrt(sum(r[1] for r in recent) / len(recent))
+        if shake > RIDE_SHAKE or sum(r[3] for r in recent) / len(recent) > HANDLED_TURN:
+            self.disturbed = t
+        if not state.startswith("elevator"):
+            self.riding = False
+            return state
+        ride = self.ride
+        if ride.sign or (ride.stopped is not None and t - ride.stopped < 5.0) or t - self.disturbed >= RIDE_TRUST:
+            self.riding = True
+        return state if self.riding else "idle"
 
     def _use_ride(self, t, q, speed):
         """출발·도착 가속으로 확률을 고친다. 기압은 1~4초 늦으므로, 움직이는 동안과 멈춘 직후에는 가속도를 더 믿는다."""
