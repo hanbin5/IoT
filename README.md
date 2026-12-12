@@ -123,15 +123,17 @@ S^{\downarrow}_k = \max\left(0, S^{\downarrow}_{k-1} + (-x_k - 0.15) \Delta t\ri
 
 ## 부록: 다시 계산하기
 
-`realtime.py`를 명령으로 바로 실행하면 저장된 모델을 덮어쓰므로, 저장소 맨 위 폴더에서 불러와 쓴다. 이 보고서의 계산에 넣지 않은 녹화 2개를 빼야 6절의 표와 같은 값이 나온다. 주머니 녹화는 공개 저장소에 없다.
+`realtime.py`를 명령으로 바로 실행하면 저장된 모델을 덮어쓰므로, 저장소 맨 위 폴더에서 불러와 쓴다. 녹화는 계속 늘어나므로, 이 보고서에 쓴 녹화만 골라야 6절의 표와 같은 값이 나온다. 주머니 녹화는 `estimator/measurement/20261212-162106-app`이다.
 
 ```python
 import sys
 sys.path.insert(0, "analysis")
 import realtime as T
 
-unused = "2026-12-12_16"  # 계산에 넣지 않은 녹화
-recordings = [T.collect(f) for f in T.labeled_folders() if not f.name.startswith(unused)]
+def used(folder):  # 이 보고서에 쓴 녹화: 2026-12-12 15:30까지
+    return "".join(c for c in folder.name if c.isdigit())[:12] <= "202612121530"
+
+recordings = [T.collect(f) for f in T.labeled_folders() if used(f)]
 for on in (False, True):
     accuracy, balanced, recall, _ = T.score(recordings, T.leave_one_out(recordings, T.Config(ride=on)))
     print("켬" if on else "끔", f"{accuracy:.1%} {balanced:.1%}", dict(zip(T.OUTPUTS, recall.round(3))))
