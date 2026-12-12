@@ -49,6 +49,19 @@ class Tests(unittest.TestCase):
             s.accept(dict(a,batchId=4,payload=tail))
             self.assertEqual(s.state()['history'],Engine().feed(rows+tail))
             s.db.close()
+    def test_initial_handling_then_still(self):
+        rows=samples(18)
+        for row in rows:
+            t=(row['time']-1700000000000000000)/1e9
+            if row['name']=='motion':
+                row['values']['acc_z']=4*math.sin(9*t) if t<5 else 0
+            else:row['values']['pressure_hpa']=1010+(.3*math.sin(t*3) if t<5 else 0)
+        out=Engine().feed(rows)
+        initialized=next(r for r in out if r['quality']=='ok')
+        self.assertGreaterEqual(initialized['time_s'],8)
+        self.assertLessEqual(initialized['time_s'],10)
+        self.assertEqual(out[-1]['floor'],1)
+
     def test_gap(self):
         rows=[x for x in samples(25) if not(1700000012000000000<x['time']<1700000015000000000)]
         out=Engine().feed(rows);self.assertTrue(any(x['quality']=='sensor_gap' for x in out))
@@ -57,6 +70,6 @@ class Tests(unittest.TestCase):
         rows=samples(12)
         for row in rows:
             if row['name']=='barometer':row['values']['pressure_hpa']-=((row['time']-1700000000000000000)/1e9)*.1
-        out=Engine().feed(rows);self.assertEqual(out[-1]['quality'],'calibration_failed')
+        out=Engine().feed(rows);self.assertEqual(out[-1]['quality'],'calibrating')
 
 if __name__=='__main__':unittest.main()

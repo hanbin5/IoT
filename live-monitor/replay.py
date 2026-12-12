@@ -9,8 +9,8 @@ def load(folder):
     for name in ('motion','barometer'):
         with (folder/(name+'.csv')).open(encoding='utf-8-sig',newline='') as f:
             for row in csv.DictReader(f):
-                keys=['acc_'+c for c in 'xyz']+['grav_'+c for c in 'xyz'] if name=='motion' else ['pressure_hpa']
-                rows.append(dict(name=name,time=int(row['time']),values={k:float(row[k]) for k in keys}))
+                keys=['acc_'+c for c in 'xyz']+['grav_'+c for c in 'xyz']+['gyro_'+c for c in 'xyz']+['mag_'+c for c in 'xyz']+['mag_accuracy']+['quat_'+c for c in 'wxyz'] if name=='motion' else ['pressure_hpa']
+                rows.append(dict(name=name,time=int(row['time']),values={k:float(row[k]) for k in keys if row.get(k) not in (None,'')}))
     return sorted(rows,key=lambda x:x['time'])
 
 
@@ -44,7 +44,7 @@ def run():
         if args.out:results.extend(e.feed(part))
     if args.out:
         args.out.parent.mkdir(parents=True,exist_ok=True)
-        keys=['seq','time_s','quality','activity','activity_id','floor','relative_floor','height_m','pressure_delta_hpa','vertical_speed','acc_std']
+        keys=['seq','time_s','quality','activity','activity_id','floor','relative_floor','height_m','pressure_delta_hpa','vertical_speed','slow_speed','acc_std','algorithm_version','calibrated_at_s','reason','provisional','candidate','candidate_seconds','heading_deg','heading_available','heading_stable','turn_deg','direction_exit','landing_hint']
         with args.out.open('w',encoding='utf-8-sig',newline='') as f:
             w=csv.DictWriter(f,keys);w.writeheader();w.writerows(results)
         print('Saved:',args.out,'outputs:',len(results))

@@ -1,0 +1,16 @@
+{
+  "source": "android-app",
+  "model": "samsung SM-S942N",
+  "system": "Android 17",
+  "startedAt": "2026-12-12T04:46:53.869376Z",
+  "recordingName": "2026-12-12_13-46-53_869_+0900",
+  "sessionId": "2026-12-12_13-46-53_869_+0900",
+  "deviceId": "58188fdd-93c5-4da6-ae8a-5166b5e9f246",
+  "exported_server_ns": "1797051006783613900",
+  "first_sensor_ns": "1797050813894764487",
+  "last_sensor_ns": "1797050929892100620",
+  "received_rows": {
+    "motion": 14543,
+    "barometer": 1454
+  }
+}
