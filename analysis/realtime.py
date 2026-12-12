@@ -220,7 +220,9 @@ class Tracker:
         self.since_elevator = 99.0  # 마지막으로 엘리베이터라고 판단한 뒤 지난 시간(초)
         self.boarding = Boarding()
         self.ride = Ride()
-        self.start_floor = self.floor = start_floor
+        self.start_floor = self.floor = self.candidate_floor = start_floor
+        self.candidate_since = 0.0
+        self.last_rms = None
         self.level0 = None  # 시작 층의 고도
         self.settle_until = -1.0
 
@@ -393,8 +395,11 @@ class Tracker:
         result = {"t": t, "x": [x[k] for k in FEATURES], "sign": sign, "v": self.v, "alt": self.baro[-1][1]}
         if self.model is not None:
             state = self._classify(t, result["x"], sign)
+            # 층 추정과 내부 확률에는 원래 상태를 유지한다.
+            floor = self._update_floor(t, state)
+            state = self._refine_motion(t, state, math.exp(x["rms_half"]) - 0.05)
             result.update(state=state, moving=self.ride.sign, boarded=self.boarding.boarded_at is not None, activity="elevator" if state.startswith("elevator") else state,
-                          p=self.belief.tolist(), floor=self._update_floor(t, state))
+                          p=self.belief.tolist(), floor=floor)
         return result
 
     def _classify(self, t, x, sign):
@@ -441,6 +446,18 @@ class Tracker:
             return np.array([max(walking, 0.01), 0.01, still if inside else 0.01, 0.01 if inside else still]), speed
         return q, speed
 
+    def _refine_motion(self, t, state, rms):
+        """0.5초 RMS가 두 판단 연속 같은 기준을 넘을 때만 출력을 보정한다."""
+        previous = self.last_rms
+        self.last_rms = (t, rms)
+        if previous is None or t - previous[0] > HOP + 1e-6:
+            return state
+        if state in ("walk", "stairs_up", "stairs_down") and max(previous[1], rms) < 0.65:
+            return "idle"
+        if state == "idle" and min(previous[1], rms) > 2.5:
+            return "walk"
+        return state
+
     def _update_floor(self, t, state):
         """계단·엘리베이터 동안과 끝난 뒤 3초 동안만 층을 바꾼다. 그 밖에는 기압의 느린 변화를 기준 고도에 흡수한다."""
         alt = self._altitude(t)
@@ -451,14 +468,18 @@ class Tracker:
             self.settle_until = t + 3.0
         height = alt - self.level0 + floor_height(self.start_floor)
         if t <= self.settle_until:
-            near = min(range(self.floor - 12, self.floor + 13), key=lambda f: abs(floor_height(f) - height))
+            near = min(range(self.candidate_floor - 12, self.candidate_floor + 13), key=lambda f: abs(floor_height(f) - height))
             # 층 사이 중간(계단참)에서는 바꾸지 않는다: 새 층까지 1.2 m 안으로 들어와야 한다
-            if near != self.floor and abs(floor_height(near) - height) < 1.2:
-                self.floor = near
+            if near != self.candidate_floor and abs(floor_height(near) - height) < 1.2:
+                self.candidate_floor = near
+                self.candidate_since = t
         else:
-            drift = height - floor_height(self.floor)
+            drift = height - floor_height(self.candidate_floor)
             if abs(drift) < 1.5:
                 self.level0 += max(-0.03, min(0.03, drift * 0.02))
+        # 이동 중 잠깐 지나친 층은 표시하지 않는다.
+        if t - self.candidate_since >= 3.0 - 1e-6:
+            self.floor = self.candidate_floor
         return self.floor
 
 
@@ -579,10 +600,45 @@ def read_rows(folder):
     return sorted(rows, key=lambda r: r[0])
 
 
+def aligned_annotations(folder, origin):
+    """행동, 이벤트, 층의 (값, 초) 목록. 23:19 녹화의 연속 입력만 묶는다."""
+    def load(key):
+        path = folder / (key + ".csv")
+        if key != "label" and not path.exists():
+            return []
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            return [[r[key], (int(r["time"]) - origin) / 1e9] for r in csv.DictReader(f)]
+
+    labels, events, floors = map(load, ("label", "event", "floor"))
+    if folder.name == "2026-12-12_23-19-37_441_+0900_0ca7d358":
+        # main의 CSV에는 이미 -8500ms가 반영되어 있다.
+        meta = json.loads((folder / "annotation_meta.json").read_text(encoding="utf-8-sig"))
+        correction = (-8500 - meta.get("csv_shift_ms", 0)) / 1000
+        for row in labels + events + floors:
+            row[1] += correction
+        for event in events:
+            kind, t = event
+            if kind not in ("stair_entry", "stair_exit", "exited"):
+                continue
+            group = [event]
+            if kind != "stair_entry":
+                group.extend(row for row in floors if abs(row[1] - t) <= 5)
+            for before, current in zip([("", 0)] + labels, labels):
+                if abs(current[1] - t) > 5:
+                    continue
+                if ((kind == "stair_entry" and current[0].startswith("stairs")) or
+                    (kind == "stair_exit" and before[0].startswith("stairs") and current[0] in ("idle", "walk")) or
+                    (kind == "exited" and before[0].startswith("elevator"))):
+                    group.append(current)
+            first = min(row[1] for row in group)
+            for row in group:
+                row[1] = first
+    return labels, events, floors
+
+
 def read_truth(folder, origin, end, merge_landings=True):
     """라벨 구간 [(라벨, 시작 초, 끝 초)]. 엘리베이터 방향은 합치고, 계단참은 계단에 합친다."""
-    with (folder / "label.csv").open(encoding="utf-8-sig", newline="") as f:
-        marks = [(r["label"], (int(r["time"]) - origin) / 1e9) for r in csv.DictReader(f)]
+    marks, _, _ = aligned_annotations(folder, origin)
     seg = [[("elevator" if l.startswith("elevator") else l), a, marks[i + 1][1] if i + 1 < len(marks) else end]
            for i, (l, a) in enumerate(marks)]
     if merge_landings:
