@@ -1,0 +1,1239 @@
+{
+  "events": [
+    {
+      "id": "f007b3cb141945f9a28525f795cfc702",
+      "time": "1797085214880207520",
+      "label": "idle",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085214883921600",
+      "sync": {
+        "rtt_ms": 8.677001953125,
+        "browser_offset_ms": 1.1072998046875,
+        "age_ms": 14622.89990234375
+      }
+    },
+    {
+      "id": "45941aa7ad8e4ce6a3d9a619bcb1914c",
+      "time": "1797085236787599609",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085236791485500",
+      "sync": {
+        "rtt_ms": 8.47705078125,
+        "browser_offset_ms": 1.3994140625,
+        "age_ms": 6556.900146484375
+      }
+    },
+    {
+      "id": "4c576e430fb9485bac01df0574af6122",
+      "time": "1797085246481499512",
+      "label": "idle",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085246484557300",
+      "sync": {
+        "rtt_ms": 8.47705078125,
+        "browser_offset_ms": 1.3994140625,
+        "age_ms": 16250.7001953125
+      }
+    },
+    {
+      "id": "3b1c87088cb64e03bfca90914bf1eedc",
+      "time": "1797085252276599609",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085252280170400",
+      "sync": {
+        "rtt_ms": 8.47705078125,
+        "browser_offset_ms": 1.3994140625,
+        "age_ms": 22045.800048828125
+      }
+    },
+    {
+      "id": "86cf556d56af4e96807482dba9d9adf1",
+      "time": "1797085261305778564",
+      "label": "idle",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085261309743700",
+      "sync": {
+        "rtt_ms": 7.77685546875,
+        "browser_offset_ms": 0.37841796875,
+        "age_ms": 1088.39990234375
+      }
+    },
+    {
+      "id": "28991ed6a78240819e7567a553bfe465",
+      "time": "1797085271008978516",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085271032078700",
+      "sync": {
+        "rtt_ms": 7.77685546875,
+        "browser_offset_ms": 0.37841796875,
+        "age_ms": 10791.699951171875
+      }
+    },
+    {
+      "id": "a7ecf0775578407a9c365ea481f8a07c",
+      "time": "1797085283418478516",
+      "label": "idle",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085283423040400",
+      "sync": {
+        "rtt_ms": 7.77685546875,
+        "browser_offset_ms": 0.37841796875,
+        "age_ms": 23201.0
+      }
+    },
+    {
+      "id": "cc3f8df0e3984ef8a3530489472a8d81",
+      "time": "1797085300668146973",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085300672449300",
+      "sync": {
+        "rtt_ms": 5.580078125,
+        "browser_offset_ms": 0.346923828125,
+        "age_ms": 10442.400146484375
+      }
+    },
+    {
+      "id": "7582566e8e814e0cb1b3410f8eed7d83",
+      "time": "1797085308787047119",
+      "label": "stairs_up",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085308804529700",
+      "sync": {
+        "rtt_ms": 5.580078125,
+        "browser_offset_ms": 0.346923828125,
+        "age_ms": 18561.300048828125
+      }
+    },
+    {
+      "id": "1bf666ef8f7d4e29aa18001cc26cefdb",
+      "time": "1797085328051568115",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085328057547500",
+      "sync": {
+        "rtt_ms": 3.78369140625,
+        "browser_offset_ms": 0.367919921875,
+        "age_ms": 7824.300048828125
+      }
+    },
+    {
+      "id": "278d537a5c2646bfbd4d44c687b57554",
+      "time": "1797085340350468018",
+      "label": "idle",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085340356882900",
+      "sync": {
+        "rtt_ms": 3.78369140625,
+        "browser_offset_ms": 0.367919921875,
+        "age_ms": 20123.10009765625
+      }
+    },
+    {
+      "id": "67407a4a11a8459d89413462caba8c3b",
+      "time": "1797085349996667969",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085350001379000",
+      "sync": {
+        "rtt_ms": 3.78369140625,
+        "browser_offset_ms": 0.367919921875,
+        "age_ms": 29769.400146484375
+      }
+    },
+    {
+      "id": "60879554edb246b4bc893d7e0508b71b",
+      "time": "1797085360598924072",
+      "label": "idle",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085360635077900",
+      "sync": {
+        "rtt_ms": 4.97998046875,
+        "browser_offset_ms": 0.323974609375,
+        "age_ms": 10368.400146484375
+      }
+    },
+    {
+      "id": "38f65ec677b444e782564a7de77251ab",
+      "time": "1797085370546224121",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085370586170800",
+      "sync": {
+        "rtt_ms": 4.97998046875,
+        "browser_offset_ms": 0.323974609375,
+        "age_ms": 20315.60009765625
+      }
+    },
+    {
+      "id": "ca8dd635124f4c34a1eac67526982026",
+      "time": "1797085390011900879",
+      "label": "stairs_up",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085390015981700",
+      "sync": {
+        "rtt_ms": 6.380126953125,
+        "browser_offset_ms": 0.6009521484375,
+        "age_ms": 9783.5
+      }
+    },
+    {
+      "id": "cbed172b28ae4d22bd28e0dd14d11a09",
+      "time": "1797085407527000977",
+      "label": "idle",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085407531784900",
+      "sync": {
+        "rtt_ms": 6.380126953125,
+        "browser_offset_ms": 0.6009521484375,
+        "age_ms": 27298.599853515625
+      }
+    },
+    {
+      "id": "299ad4cf4eaa48f28683b5424e277042",
+      "time": "1797085413619613281",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085413623493500",
+      "sync": {
+        "rtt_ms": 4.181884765625,
+        "browser_offset_ms": 0.2130126953125,
+        "age_ms": 3381.900146484375
+      }
+    },
+    {
+      "id": "e5df6c233a0b4fe9a150ade0bfcb99c7",
+      "time": "1797085425728613281",
+      "label": "idle",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085425735089200",
+      "sync": {
+        "rtt_ms": 4.181884765625,
+        "browser_offset_ms": 0.2130126953125,
+        "age_ms": 15491.0
+      }
+    },
+    {
+      "id": "0d5e8a6a25984bfd8e8f617ec565c06e",
+      "time": "1797085437464513184",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085437518151500",
+      "sync": {
+        "rtt_ms": 4.181884765625,
+        "browser_offset_ms": 0.2130126953125,
+        "age_ms": 27226.900146484375
+      }
+    },
+    {
+      "id": "a31403a3781249398cc1d44cc1383557",
+      "time": "1797085460468955078",
+      "label": "stairs_down",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085460476120900",
+      "sync": {
+        "rtt_ms": 6.97998046875,
+        "browser_offset_ms": 0.554931640625,
+        "age_ms": 20243.89990234375
+      }
+    },
+    {
+      "id": "b585382e33904119b4f55a424e67e441",
+      "time": "1797085477866355469",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085477870723800",
+      "sync": {
+        "rtt_ms": 6.5791015625,
+        "browser_offset_ms": 0.85546875,
+        "age_ms": 7622.10009765625
+      }
+    },
+    {
+      "id": "cbcb46e816e54a2bbcf30a2c1d4e2796",
+      "time": "1797085500611897461",
+      "label": "stairs_down",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085500675126000",
+      "sync": {
+        "rtt_ms": 5.272705078125,
+        "browser_offset_ms": -0.0025634765625,
+        "age_ms": 387.0
+      }
+    },
+    {
+      "id": "7a6ad4ec6c4540b69e33913b56bbdac2",
+      "time": "1797085517158097656",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085517164099100",
+      "sync": {
+        "rtt_ms": 5.272705078125,
+        "browser_offset_ms": -0.0025634765625,
+        "age_ms": 16933.10009765625
+      }
+    },
+    {
+      "id": "e9b713392a2449b7ac820dca59b83c6b",
+      "time": "1797085526839397461",
+      "label": "idle",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085526844067500",
+      "sync": {
+        "rtt_ms": 5.272705078125,
+        "browser_offset_ms": -0.0025634765625,
+        "age_ms": 26614.5
+      }
+    },
+    {
+      "id": "bde6cccced874ee58ba61544d010b1b1",
+      "time": "1797085557603210449",
+      "label": "elevator_up",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085557609631500",
+      "sync": {
+        "rtt_ms": 5.883056640625,
+        "browser_offset_ms": -0.1895751953125,
+        "age_ms": 27353.099853515625
+      }
+    },
+    {
+      "id": "be1df7f5b47e44adbe7217e248420419",
+      "time": "1797085597955566406",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085598012470800",
+      "sync": {
+        "rtt_ms": 6.376953125,
+        "browser_offset_ms": 0.766357421875,
+        "age_ms": 7729.199951171875
+      }
+    },
+    {
+      "id": "10e35f58d60e4dd89b51f378d1959df9",
+      "time": "1797085615493066406",
+      "label": "idle",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085615577875800",
+      "sync": {
+        "rtt_ms": 6.376953125,
+        "browser_offset_ms": 0.766357421875,
+        "age_ms": 25266.699951171875
+      }
+    },
+    {
+      "id": "85dc74e4f8e3434aa7b25b3efb0247f1",
+      "time": "1797085649604897949",
+      "label": "elevator_down",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085649611335300",
+      "sync": {
+        "rtt_ms": 6.679931640625,
+        "browser_offset_ms": 0.1978759765625,
+        "age_ms": 29356.39990234375
+      }
+    },
+    {
+      "id": "d6dd47cfeeaf4bc18cb4236144b1bffe",
+      "time": "1797085669840016602",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085669881184800",
+      "sync": {
+        "rtt_ms": 5.281005859375,
+        "browser_offset_ms": 0.1163330078125,
+        "age_ms": 19597.89990234375
+      }
+    },
+    {
+      "id": "c413f2e1323b4d76ad93b84edf18da0d",
+      "time": "1797085679963216309",
+      "label": "stairs_up",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085680050190400",
+      "sync": {
+        "rtt_ms": 5.281005859375,
+        "browser_offset_ms": 0.1163330078125,
+        "age_ms": 29721.199951171875
+      }
+    },
+    {
+      "id": "b2aa27a841f94cd9b002c83319db1787",
+      "time": "1797085749324316406",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085749329720700",
+      "sync": {
+        "rtt_ms": 7.173095703125,
+        "browser_offset_ms": 0.2164306640625,
+        "age_ms": 9072.0
+      }
+    },
+    {
+      "id": "645afa5d84224723be5662b0915555cd",
+      "time": "1797085778195291016",
+      "label": "stairs_down",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085778323080300",
+      "sync": {
+        "rtt_ms": 8.27587890625,
+        "browser_offset_ms": 0.990966796875,
+        "age_ms": 7893.0
+      }
+    },
+    {
+      "id": "c20ec0f91d9f445da73f79f08c13fd5f",
+      "time": "1797085846176806641",
+      "label": "idle",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085846182961900",
+      "sync": {
+        "rtt_ms": 6.677001953125,
+        "browser_offset_ms": 0.7064208984375,
+        "age_ms": 15957.10009765625
+      }
+    },
+    {
+      "id": "69f7763beaf54a518155c31b94955721",
+      "time": "1797085856585606445",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085856589904100",
+      "sync": {
+        "rtt_ms": 6.677001953125,
+        "browser_offset_ms": 0.7064208984375,
+        "age_ms": 26365.89990234375
+      }
+    },
+    {
+      "id": "8cfb83e2ab5a4faca9b6dc25c418bd10",
+      "time": "1797085897001171387",
+      "label": "stairs_up",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085897007830900",
+      "sync": {
+        "rtt_ms": 5.47900390625,
+        "browser_offset_ms": 0.5712890625,
+        "age_ms": 6764.0
+      }
+    },
+    {
+      "id": "2b7251d0feaa4fca8935873d62bd7d51",
+      "time": "1797085912744971436",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085912750297000",
+      "sync": {
+        "rtt_ms": 5.47900390625,
+        "browser_offset_ms": 0.5712890625,
+        "age_ms": 22507.699951171875
+      }
+    },
+    {
+      "id": "64da2ff6eeb143bbb26959c384fbbfc6",
+      "time": "1797085926847995117",
+      "label": "stairs_up",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085926853612600",
+      "sync": {
+        "rtt_ms": 7.280029296875,
+        "browser_offset_ms": 0.8948974609375,
+        "age_ms": 6632.5
+      }
+    },
+    {
+      "id": "4a8b66c099ee4b9fadb4f16c5caf95db",
+      "time": "1797085942511395020",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085942517430800",
+      "sync": {
+        "rtt_ms": 7.280029296875,
+        "browser_offset_ms": 0.8948974609375,
+        "age_ms": 22295.89990234375
+      }
+    },
+    {
+      "id": "57a1e2bd985d41f3ac8f84ddc65fbd99",
+      "time": "1797085960195828125",
+      "label": "stairs_up",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085960205756900",
+      "sync": {
+        "rtt_ms": 6.8759765625,
+        "browser_offset_ms": 0.6279296875,
+        "age_ms": 9970.300048828125
+      }
+    },
+    {
+      "id": "09831474bfb74e4f9b3a78d4df576735",
+      "time": "1797085975385528076",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085975390500900",
+      "sync": {
+        "rtt_ms": 6.8759765625,
+        "browser_offset_ms": 0.6279296875,
+        "age_ms": 25159.599853515625
+      }
+    },
+    {
+      "id": "5b77fa763cf141dc84ec6dd73e412dc6",
+      "time": "1797085991743332031",
+      "label": "stairs_down",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797085991748912600",
+      "sync": {
+        "rtt_ms": 6.677978515625,
+        "browser_offset_ms": 0.7318115234375,
+        "age_ms": 11526.800048828125
+      }
+    },
+    {
+      "id": "03750db4d55c4ab1a5d4e3c2a2afabcc",
+      "time": "1797086006782231934",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797086006848179900",
+      "sync": {
+        "rtt_ms": 6.677978515625,
+        "browser_offset_ms": 0.7318115234375,
+        "age_ms": 26565.599853515625
+      }
+    },
+    {
+      "id": "828ce3bfdd664da9b0a4098849f7b4ce",
+      "time": "1797086023587222900",
+      "label": "stairs_down",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797086023667107200",
+      "sync": {
+        "rtt_ms": 8.3779296875,
+        "browser_offset_ms": 0.82275390625,
+        "age_ms": 13349.89990234375
+      }
+    },
+    {
+      "id": "05c3b3388d8b49da818f15760bdef514",
+      "time": "1797086038402822754",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797086038511841900",
+      "sync": {
+        "rtt_ms": 8.3779296875,
+        "browser_offset_ms": 0.82275390625,
+        "age_ms": 28165.39990234375
+      }
+    },
+    {
+      "id": "4bf444274ffa46be91042b46bc8e144f",
+      "time": "1797086051153982666",
+      "label": "idle",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797086051158838200",
+      "sync": {
+        "rtt_ms": 6.876953125,
+        "browser_offset_ms": 0.58251953125,
+        "age_ms": 10919.5
+      }
+    },
+    {
+      "id": "c735b9e470aa488fac5f6ec2bc7776a0",
+      "time": "1797086067336382568",
+      "label": "elevator_down",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797086067375363000",
+      "sync": {
+        "rtt_ms": 6.876953125,
+        "browser_offset_ms": 0.58251953125,
+        "age_ms": 27101.900146484375
+      }
+    },
+    {
+      "id": "c97923043c7c4084a7a8b5f5c8ef7a04",
+      "time": "1797086080686954102",
+      "label": "walk",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797086080791233600",
+      "sync": {
+        "rtt_ms": 6.579833984375,
+        "browser_offset_ms": 0.5538330078125,
+        "age_ms": 10455.5
+      }
+    },
+    {
+      "id": "23a637d27f084aa685ecab282642e5be",
+      "time": "1797086087390553711",
+      "label": "idle",
+      "source": "live",
+      "phone_offset_ms": 0.0,
+      "created_server_ns": "1797086087451307100",
+      "sync": {
+        "rtt_ms": 6.579833984375,
+        "browser_offset_ms": 0.5538330078125,
+        "age_ms": 17159.2001953125
+      }
+    }
+  ],
+  "markers": [
+    {
+      "id": "1ba04e8c8e0e4fbbbd853970acb99066",
+      "time": "1797085217727807617",
+      "floor": 1,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "e4a997992c8a492c837e14453588dcc2",
+      "time": "1797085309741346924",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "ec785adc561d49b4bc66f15334d41ef8",
+      "time": "1797085316026646973",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "cfc57cfb792a489d9c589a52f5251182",
+      "time": "1797085319494247070",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "2804a8b082bd45f989cfc2507ab0704e",
+      "time": "1797085325842367920",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "2ee7cc213c6f4d66882949ee1f2b4feb",
+      "time": "1797085330319167969",
+      "floor": 2,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "59fc1741fb8943d687f22600e236f7e1",
+      "time": "1797085330786968018",
+      "floor": 2,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "db31da3bc2924de4935b1551c652bfb3",
+      "time": "1797085391011601074",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "21af405c161b400cbbe2699d1e01ee38",
+      "time": "1797085397002000977",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "268dfbefb9d44b15a12299bc044d306b",
+      "time": "1797085400219000977",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "10ce5f5de6e84361b25e6fd5e53ac39a",
+      "time": "1797085408411400879",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "2c2a67e7149b437392ddd7c90f92feb7",
+      "time": "1797085409280201172",
+      "floor": 3,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "e1a07cf6dc694da78f1fe349cb106994",
+      "time": "1797085461614455078",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "4cc4ac4887334620859637663f4a21c5",
+      "time": "1797085466860554932",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "fb88a23f101145f78ffe69ba620869d7",
+      "time": "1797085469982755127",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "cdaf3818f7764965ab12d317f1d35f0f",
+      "time": "1797085475615055664",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "74a0bc37e2eb4f16a8e78469cec0a337",
+      "time": "1797085476323755615",
+      "floor": 2,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "b6a4c6032cc14e729a210e532041aca1",
+      "time": "1797085501645697754",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "03a8b2b7c71440ed96262a5b4d131947",
+      "time": "1797085506384097656",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "f4726f7c31654615aac8556a58a31f0d",
+      "time": "1797085509648097656",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "ca7d00d19017451aa2f33238f23e203a",
+      "time": "1797085515397897461",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "e33a122f3ba54c548cc9b44f0438447f",
+      "time": "1797085516144897461",
+      "floor": 1,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "2588b218a4b6488b8422c054815bc3b6",
+      "time": "1797085549387810547",
+      "event": "boarded",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "8ea98ef1f6f641a8ae5a74bb9dac8371",
+      "time": "1797085555747710449",
+      "event": "door_closed",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "2608bb525aca4a8b84770069bfe570c4",
+      "time": "1797085569862318359",
+      "floor": 3,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "eb142409775c4b97b547a4698d430b25",
+      "time": "1797085595817866455",
+      "event": "exited",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "a6fa4e8d413a4a239b38229dcd75881d",
+      "time": "1797085596716166504",
+      "floor": 5,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "29e3495b84fb42d69f290cf03ee34216",
+      "time": "1797085643134297852",
+      "event": "boarded",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "ac97ccceddf1462586584b7271fe9098",
+      "time": "1797085647129897949",
+      "event": "door_closed",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "b6ed3c7b908841e881ebea20fad19059",
+      "time": "1797085665624716309",
+      "floor": 1,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "9467b80c7d5c474db7cdb60ac9ee9038",
+      "time": "1797085668672516602",
+      "event": "exited",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "d9233dff460740de88618f31127c21eb",
+      "time": "1797085680895722168",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "c3ab107660b643808e3ec318d2a9eb54",
+      "time": "1797085686476622070",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "a509aebe3ea046eca0eaeedaae2b45c0",
+      "time": "1797085688517122070",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "4dc8832774df428680d9c26220c7f36d",
+      "time": "1797085694511921875",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "e24f492ee61b4fe38979a633f10eb48f",
+      "time": "1797085695296222168",
+      "floor": 2,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "c3013812451445199ed666d93473c6e3",
+      "time": "1797085697196622070",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "5702acb15e9f4827af761c93844ca712",
+      "time": "1797085703194722168",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "c2ac772420984393bbd18c2c2ec283df",
+      "time": "1797085705415722168",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "17d76b11a3b74b4790d8bb4871f93891",
+      "time": "1797085710846177246",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "0884e5741489495b97146fb6df52b135",
+      "time": "1797085711881977051",
+      "floor": 3,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "fbe86a6f740a478eba8fea799da36f12",
+      "time": "1797085714646177246",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "60b91e49babc485289a6cf3be6e8fa97",
+      "time": "1797085720322477051",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "408f3ab6e4694a779b333ec039d9067c",
+      "time": "1797085723507876953",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "d66f29256c134d84ac16340249cf4d91",
+      "time": "1797085728728177246",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "6fc8f50719e14674859f45bda58de308",
+      "time": "1797085729601177246",
+      "floor": 4,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "147b684ff108497ab7ccdfd391f3895d",
+      "time": "1797085731977876953",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "55be1e66cbd74aa39c4648a28288bf60",
+      "time": "1797085738497677246",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "837db70c90d9447db9a909dabed514ca",
+      "time": "1797085741142216309",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "e34d430376b04eb6af9f31b097e9d12d",
+      "time": "1797085746727016602",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "f5f8357ffc4b4a818bedc7de2c36ee4f",
+      "time": "1797085747745916504",
+      "floor": 5,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "f58a9b1df312460ba7542ba6eee34904",
+      "time": "1797085779094490967",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "7771b8d9216a45ca93a13f396ce5ab09",
+      "time": "1797085784250391113",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "c9fd2566ef6b466db2b0eeabcecbb6d0",
+      "time": "1797085786638091064",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "4471c093b2da4fc99ecde5bdadef8f09",
+      "time": "1797085792548591064",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "772445261ce24adc935cdceffd0918ab",
+      "time": "1797085793555791016",
+      "floor": 4,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "b671a209d7564b85baa2806e14c910ef",
+      "time": "1797085795521091064",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "6b6e49ff03174f7a9ab3239b8d4f2a05",
+      "time": "1797085800940275879",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "2862bef272324c0189d8510d7c6399b0",
+      "time": "1797085803538175781",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "d40837cd04ec4fb4b92c6a22fc4816a2",
+      "time": "1797085809126075928",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "6703db3df06945d0ba449fa9b64e50cc",
+      "time": "1797085810693875977",
+      "floor": 3,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "26e205c1744f404494f98edbe38e6cbd",
+      "time": "1797085813157675781",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "c834c0a6b41a476cb904124b22d687c2",
+      "time": "1797085818934975830",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "e4e3a22f1cf54bc7982e1328e97d083d",
+      "time": "1797085822111075928",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "40e3902df7dc4edea785280ea261dd2d",
+      "time": "1797085827690375977",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "3a0b69a93e8b49f4b4ae565e49392e0f",
+      "time": "1797085828532575928",
+      "floor": 2,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "fba7d5cb642d48a1a38a41846aa9d15d",
+      "time": "1797085831600806641",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "d0ead3bdacc741a1a33a6502ffbc94ba",
+      "time": "1797085836624106445",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "102373382fa1483a8e296ba24767305e",
+      "time": "1797085839129206543",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "05cfc02803984062a2ab60a67a11f19f",
+      "time": "1797085845205606445",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "22dffecb23a34c94bfd7b1e6573b293e",
+      "time": "1797085847106806641",
+      "floor": 1,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "b36f27ce6f7f481eb2c90a00c7d09a0f",
+      "time": "1797085897944871338",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "2d5b6f69ad694d51b9ca858b6c5e4cdf",
+      "time": "1797085903512371338",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "6f4fc70b70ac4c188e5d844da540e3b0",
+      "time": "1797085905821371338",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "f1d67e5e2ccf41a89abd612aebf7f818",
+      "time": "1797085911959271484",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "2948df2ac2f24addb236cb21478b2b87",
+      "time": "1797085913716271484",
+      "floor": 2,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "523a949a5bcc486db99460df73e8db62",
+      "time": "1797085927781595215",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "af3fb467898349e29cee9b30d2d345d2",
+      "time": "1797085933055995117",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "6977ea593395462c9186afbdc77fd9fa",
+      "time": "1797085935959095215",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "ead56f878f734a7c9d281dfd31fb56c0",
+      "time": "1797085941814794922",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "3b429963fc3c4b39a07e569e8210c315",
+      "time": "1797085943603294922",
+      "floor": 3,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "9cc59207eba24ce5814835900424eb80",
+      "time": "1797085961076127930",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "295bddcdf27c415893a85965d028d05a",
+      "time": "1797085966364127930",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "d17f8c1e8eeb4eb79376fe0b7f260721",
+      "time": "1797085969226228027",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "5aa8b13cdd6a4a3191ae3d61143eb910",
+      "time": "1797085975040728027",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "ccf7457be9bf43dc866212763059f7ec",
+      "time": "1797085976909427979",
+      "floor": 4,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "01b782a1a4274659a152c6853e06c1e0",
+      "time": "1797085992626332031",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "c5e4b67323e04109bf72c5f9b565c622",
+      "time": "1797085997597531738",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "8edd3f7426394de8b400cafa118d0864",
+      "time": "1797086000778832031",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "dc004ea7ccd74c5c8c756681e0878ed2",
+      "time": "1797086005910531738",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "3b54e0dbf65246f6bdeca35af234e2e9",
+      "time": "1797086008281932129",
+      "floor": 3,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "d99b50fa7c0c4160881a3dff35bbf972",
+      "time": "1797086024481322754",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "ac37f371af064eeab19a98e0743d63ba",
+      "time": "1797086029055522949",
+      "event": "landing",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "d3e1651a6d8f43be82c5abdb11980541",
+      "time": "1797086032306022949",
+      "event": "stair_entry",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "d0c5121bff5b464a994907bacf0e0104",
+      "time": "1797086037617922852",
+      "event": "stair_exit",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "e1adc776d48b4ed688eff92b27429eca",
+      "time": "1797086039356422852",
+      "floor": 2,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "62170f145c2643f6be1501be41de1c95",
+      "time": "1797086060062182617",
+      "event": "boarded",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "c2edb116269d4d45b2eda3caf8a45c68",
+      "time": "1797086065245582520",
+      "event": "door_closed",
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "99ac1cdc4974494fa1d2f77929c4944b",
+      "time": "1797086075383053711",
+      "floor": 1,
+      "phone_offset_ms": 0.0
+    },
+    {
+      "id": "be505df925c1428c89d3e24119e02823",
+      "time": "1797086079529553711",
+      "event": "exited",
+      "phone_offset_ms": 0.0
+    }
+  ],
+  "phone_offset_ms": 0.0,
+  "reviewed": true,
+  "reviewed_until_ns": "1797086095234463952",
+  "revision": 150,
+  "session_key": "0ca7d358e99760077efaa055",
+  "time_unit": "unix_epoch_nanoseconds",
+  "semantics": "each label holds until next change; before first is unlabelled; last ends at final sensor sample",
+  "clock_note": "phone_offset_ms = phone minus server, applied at live entry only",
+  "sensor_files": "use dashboard export to snapshot all received sensor rows"
+}
