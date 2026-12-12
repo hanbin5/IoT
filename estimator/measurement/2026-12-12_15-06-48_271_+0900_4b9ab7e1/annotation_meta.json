@@ -1,0 +1,156 @@
+{
+  "events": [
+    {
+      "id": "cf29adc90f524518846a7d82fbe6f8ae",
+      "time": "1797055618551228027",
+      "label": "walk",
+      "source": "live",
+      "created_server_ns": "1797055624556246600",
+      "sync": {
+        "rtt_ms": 5.27978515625,
+        "browser_offset_ms": -281.97216796875,
+        "age_ms": 29434.300048828125
+      },
+      "edited": true
+    },
+    {
+      "id": "63a48346273646d28ba9a9d08e29a298",
+      "time": "1797055657289065918",
+      "label": "stairs_up",
+      "source": "live",
+      "created_server_ns": "1797055663293197500",
+      "sync": {
+        "rtt_ms": 3.783935546875,
+        "browser_offset_ms": -282.2340087890625,
+        "age_ms": 8203.800048828125
+      },
+      "edited": true
+    },
+    {
+      "id": "594821bdecba467da5f9b13660adc1ff",
+      "time": "1797055702015154785",
+      "label": "walk",
+      "source": "live",
+      "created_server_ns": "1797055708020565500",
+      "sync": {
+        "rtt_ms": 8.079833984375,
+        "browser_offset_ms": -281.6451416015625,
+        "age_ms": 22921.10009765625
+      },
+      "edited": true
+    },
+    {
+      "id": "5d0698b2d28644c781b629b8b37ea753",
+      "time": "1797055739013923584",
+      "label": "stairs_up",
+      "source": "live",
+      "created_server_ns": "1797055745018062500",
+      "sync": {
+        "rtt_ms": 7.48095703125,
+        "browser_offset_ms": -281.676513671875,
+        "age_ms": 29923.10009765625
+      },
+      "edited": true
+    },
+    {
+      "id": "9c4f14403a4e44f19cfa4121ea8d6417",
+      "time": "1797055776117804199",
+      "label": "walk",
+      "source": "live",
+      "created_server_ns": "1797055782120587900",
+      "sync": {
+        "rtt_ms": 7.178955078125,
+        "browser_offset_ms": -281.4957275390625,
+        "age_ms": 7039.89990234375
+      },
+      "edited": true
+    },
+    {
+      "id": "1acb229f87a442b187cd558595acd212",
+      "time": "1797055815019502686",
+      "label": "stairs_down",
+      "source": "live",
+      "created_server_ns": "1797055821025887500",
+      "sync": {
+        "rtt_ms": 7.68115234375,
+        "browser_offset_ms": -281.697509765625,
+        "age_ms": 15926.099853515625
+      },
+      "edited": true
+    },
+    {
+      "id": "e738aa5eed174b3eaa2a957ad4e13753",
+      "time": "1797055865979032471",
+      "label": "walk",
+      "source": "live",
+      "created_server_ns": "1797055871983695700",
+      "sync": {
+        "rtt_ms": 7.380859375,
+        "browser_offset_ms": -281.267578125,
+        "age_ms": 6888.300048828125
+      },
+      "edited": true
+    },
+    {
+      "id": "4140120e6a3346eeb9b912be91f78cc3",
+      "time": "1797055903445966309",
+      "label": "stairs_down",
+      "source": "live",
+      "created_server_ns": "1797055909450998800",
+      "sync": {
+        "rtt_ms": 3.988037109375,
+        "browser_offset_ms": -281.9339599609375,
+        "age_ms": 14351.699951171875
+      },
+      "edited": true
+    },
+    {
+      "id": "e35ef0aa3cc44031ad750ec461eae960",
+      "time": "1797055922168114746",
+      "label": "idle",
+      "source": "live",
+      "created_server_ns": "1797055928173387400",
+      "sync": {
+        "rtt_ms": 8.876220703125,
+        "browser_offset_ms": -281.3851318359375,
+        "age_ms": 3057.199951171875
+      },
+      "edited": true
+    },
+    {
+      "id": "b0f8de6115bd40d181dd103ff303b392",
+      "time": "1797055947557114746",
+      "label": "elevator_up",
+      "source": "live",
+      "created_server_ns": "1797055953566607800",
+      "sync": {
+        "rtt_ms": 8.876220703125,
+        "browser_offset_ms": -281.3851318359375,
+        "age_ms": 28446.199951171875
+      },
+      "edited": true
+    },
+    {
+      "id": "bb9e6c95e3cc4ad9a07eb8cc86aef7de",
+      "time": "1797055968088960938",
+      "label": "walk",
+      "source": "live",
+      "created_server_ns": "1797055974093873200",
+      "sync": {
+        "rtt_ms": 4.385986328125,
+        "browser_offset_ms": -281.9390869140625,
+        "age_ms": 19000.599853515625
+      },
+      "edited": true
+    }
+  ],
+  "phone_offset_ms": 0,
+  "reviewed": true,
+  "reviewed_until_ns": "1797056026217817737",
+  "revision": 17,
+  "session_key": "4b9ab7e1c84577334ed3f966",
+  "time_unit": "unix_epoch_nanoseconds",
+  "semantics": "each label holds until next change; before first is unlabelled; last ends at final sensor sample",
+  "clock_note": "browser/server midpoint sync only; phone clock offset is manual, not measured",
+  "sensor_files": "use dashboard export to snapshot all received sensor rows"
+}
