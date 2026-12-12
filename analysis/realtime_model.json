@@ -1,0 +1,83 @@
+{
+ "questions": {
+  "stepping": [
+   "rms1",
+   "rms3",
+   "band_stride",
+   "band_step",
+   "band_mid",
+   "band_high",
+   "peak_freq",
+   "peak_share",
+   "steps",
+   "step_size"
+  ],
+  "climbing": [
+   "v_fused",
+   "v2",
+   "v4",
+   "turn",
+   "band_step",
+   "band_mid",
+   "peak_freq"
+  ],
+  "riding": [
+   "v_fused",
+   "v2",
+   "a_low",
+   "mag"
+  ]
+ },
+ "svms": {
+  "stepping": {
+   "weight": [
+    1.863227,
+    -1.710119,
+    1.696915,
+    -2.271925,
+    2.707567,
+    -2.288051,
+    0.423774,
+    5.489731,
+    3.819978,
+    5.07694
+   ],
+   "bias": -9.037317
+  },
+  "climbing": {
+   "weight": [
+    2.073427,
+    8.270848,
+    13.705303,
+    1.558417,
+    0.789962,
+    -1.14343,
+    -2.924507
+   ],
+   "bias": 1.895294
+  },
+  "riding": {
+   "weight": [
+    1.731677,
+    2.664531,
+    0.417256,
+    0.477594
+   ],
+   "bias": -0.901775
+  }
+ },
+ "stay": 0.99,
+ "trust": 0.35,
+ "config": {
+  "stft": 2.56,
+  "step_cut": 3.0,
+  "low_cut": 1.0,
+  "fuse": 3.0,
+  "opportunistic": false,
+  "settle": 3.0,
+  "envelope": true,
+  "ride": true,
+  "leave": 2.0,
+  "boarding": 10.0
+ }
+}
