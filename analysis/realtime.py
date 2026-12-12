@@ -54,6 +54,8 @@ RIDE_START = 0.2  # 무시하고 남은 가속이 이만큼(m/s) 쌓이면 출�
 RIDE_EARLY = 0.05  # 옆으로 흔들리지 않을 때는 이만큼(m/s)만 쌓여도 출발로 본다. 조용히 서 있을 때는 0.025까지 쌓였다
 RIDE_SWAY = 0.2  # 최근 1초의 수평 가속도 크기(m/s²)가 이보다 작으면 옆으로 흔들리지 않는 것이다. 사람이 움직이면 옆으로도 흔들린다
 RIDE_STOP = 0.4  # 반대쪽 가속이 이만큼(m/s) 쌓이고 나서 잦아들면 도착이다
+BIAS_TIME = 20.0  # 가속도 편향을 배우는 시간 상수(초). 걸음(0.5초)이나 엘리베이터 가속(2~3초)보다 훨씬 길어 편향만 남는다
+BIAS_LIMIT = 0.3  # 편향으로 인정하는 가장 큰 값(m/s²)
 RIDE_SHAKE = 0.9  # 최근 1초의 가속도 크기(m/s²)가 이보다 크면 걷는 중이라 출발을 찾지 않는다
 STATIC_TURN = math.radians(15)  # 각속도가 초당 15도보다 작으면 폰이 가만히 있다고 본다 (A3의 기준)
 DOOR = 2.0  # 도착한 뒤 문이 열리는 동안으로 보고 엘리베이터에 넣는 시간(초)
@@ -152,12 +154,19 @@ class Ride:
     def __init__(self):
         self.rise = [0.0, 0.0]  # 위쪽, 아래쪽으로 쌓인 가속(m/s)
         self.recent = deque(maxlen=int(FS))  # 최근 1초의 (위쪽 가속도, 가속도 크기²)
-        self.bias = 0.0  # 가만히 서 있을 때의 위쪽 가속도
+        self.bias = 0.0  # 센서 편향: 엘리베이터를 타지 않을 때의 위쪽 가속도 평균
+        self.seen = 0  # 편향을 배운 칸 수
         self.sign = 0  # 움직이는 방향 (+1 위, -1 아래, 0 멈춤)
         self.started = self.stopped = None  # 마지막으로 출발, 도착을 알아챈 시각
 
     def __call__(self, t, up, square):
         """1/FS초마다 부른다."""
+        if not self.sign:
+            # 걷든 서 있든 몸이 계속 위나 아래로 가속할 수는 없으므로, 오래 평균하면 센서 편향만 남는다.
+            # 쌓인 값(rise)과 상관없이 늘 배운다. 쌓일 때 멈추면, 편향이 커졌을 때 영영 고치지 못하고 계속 잘못 울린다
+            self.seen += 1
+            self.bias += (max(-8.0, min(8.0, up)) - self.bias) / (FS * min(5.0 + self.seen / FS, BIAS_TIME))
+            self.bias = max(-BIAS_LIMIT, min(BIAS_LIMIT, self.bias))
         self.recent.append((up, square))
         n = len(self.recent)
         shake = math.sqrt(sum(q for _, q in self.recent) / n)
@@ -167,8 +176,6 @@ class Ride:
             if shake > RIDE_SHAKE:
                 self.rise = [0.0, 0.0]
                 return
-            if max(self.rise) < 0.02 and shake < 0.3:
-                self.bias += 0.5 / FS * (max(-0.1, min(0.1, up)) - self.bias)
         x = max(-1.0, min(1.0, up - self.bias))
         self.rise = [max(0.0, r + (s * x - RIDE_SLACK) / FS) for r, s in zip(self.rise, (1, -1))]
         if not self.sign:
