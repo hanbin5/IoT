@@ -51,8 +51,14 @@ BOARD_WALK = 12.0  # '몇 걸음'으로 보는 가장 긴 시간(초). 오래 �
 BOARD_HOLD = 30.0  # 탄 것 같은데 이 시간(초) 안에 움직이지 않으면 추정을 거둔다
 RIDE_SLACK = 0.15  # 출발·도착을 찾을 때 이보다 작은 수직 가속(m/s²)은 몸의 흔들림이나 센서 편향으로 보고 무시한다
 RIDE_START = 0.2  # 무시하고 남은 가속이 이만큼(m/s) 쌓이면 출발이다. 208관 엘리베이터는 0.5 m/s²로 2~3초 가속한다
+RIDE_EARLY = 0.05  # 옆으로 흔들리지 않을 때는 이만큼(m/s)만 쌓여도 출발로 본다. 조용히 서 있을 때는 0.025까지 쌓였다
+RIDE_SWAY = 0.2  # 최근 1초의 수평 가속도 크기(m/s²)가 이보다 작으면 옆으로 흔들리지 않는 것이다. 사람이 움직이면 옆으로도 흔들린다
 RIDE_STOP = 0.4  # 반대쪽 가속이 이만큼(m/s) 쌓이고 나서 잦아들면 도착이다
+BIAS_TIME = 20.0  # 가속도 편향을 배우는 시간 상수(초). 걸음(0.5초)이나 엘리베이터 가속(2~3초)보다 훨씬 길어 편향만 남는다
+BIAS_LIMIT = 0.3  # 편향으로 인정하는 가장 큰 값(m/s²)
 RIDE_SHAKE = 0.9  # 최근 1초의 가속도 크기(m/s²)가 이보다 크면 걷는 중이라 출발을 찾지 않는다
+HANDLED_TURN = math.radians(40)  # 최근 1초의 각속도 평균이 이보다 크면 폰을 만지거나 주머니에 넣고 빼는 중으로 본다
+RIDE_TRUST = 5.0  # 걷거나 폰을 만진 뒤 이만큼(초)은 확률만으로 엘리베이터라고 하지 않는다. 최근 4초의 기압 기울기와 기압이 늦는 1.1초를 합친 길이다
 STATIC_TURN = math.radians(15)  # 각속도가 초당 15도보다 작으면 폰이 가만히 있다고 본다 (A3의 기준)
 DOOR = 2.0  # 도착한 뒤 문이 열리는 동안으로 보고 엘리베이터에 넣는 시간(초)
 LANDING = 5.0  # 같은 방향 계단 사이의 이보다 짧은 걷기 라벨은 계단참으로 보고 계단에 합친다(초)
@@ -150,12 +156,19 @@ class Ride:
     def __init__(self):
         self.rise = [0.0, 0.0]  # 위쪽, 아래쪽으로 쌓인 가속(m/s)
         self.recent = deque(maxlen=int(FS))  # 최근 1초의 (위쪽 가속도, 가속도 크기²)
-        self.bias = 0.0  # 가만히 서 있을 때의 위쪽 가속도
+        self.bias = 0.0  # 센서 편향: 엘리베이터를 타지 않을 때의 위쪽 가속도 평균
+        self.seen = 0  # 편향을 배운 칸 수
         self.sign = 0  # 움직이는 방향 (+1 위, -1 아래, 0 멈춤)
         self.started = self.stopped = None  # 마지막으로 출발, 도착을 알아챈 시각
 
     def __call__(self, t, up, square):
         """1/FS초마다 부른다."""
+        if not self.sign:
+            # 걷든 서 있든 몸이 계속 위나 아래로 가속할 수는 없으므로, 오래 평균하면 센서 편향만 남는다.
+            # 쌓인 값(rise)과 상관없이 늘 배운다. 쌓일 때 멈추면, 편향이 커졌을 때 영영 고치지 못하고 계속 잘못 울린다
+            self.seen += 1
+            self.bias += (max(-8.0, min(8.0, up)) - self.bias) / (FS * min(5.0 + self.seen / FS, BIAS_TIME))
+            self.bias = max(-BIAS_LIMIT, min(BIAS_LIMIT, self.bias))
         self.recent.append((up, square))
         n = len(self.recent)
         shake = math.sqrt(sum(q for _, q in self.recent) / n)
@@ -165,12 +178,11 @@ class Ride:
             if shake > RIDE_SHAKE:
                 self.rise = [0.0, 0.0]
                 return
-            if max(self.rise) < 0.02 and shake < 0.3:
-                self.bias += 0.5 / FS * (max(-0.1, min(0.1, up)) - self.bias)
         x = max(-1.0, min(1.0, up - self.bias))
         self.rise = [max(0.0, r + (s * x - RIDE_SLACK) / FS) for r, s in zip(self.rise, (1, -1))]
         if not self.sign:
-            if max(self.rise) > RIDE_START:
+            sway = math.sqrt(max(0.0, sum(q - u * u for u, q in self.recent) / n))
+            if max(self.rise) > (RIDE_EARLY if sway < RIDE_SWAY else RIDE_START):
                 self.sign = 1 if self.rise[0] > self.rise[1] else -1
                 self.started = t  # 쌓은 값은 지우지 않는다. 도착은 반대쪽 값으로 찾으므로 영향이 없다
         elif self.rise[self.sign > 0] > RIDE_STOP:  # 멈추려는 가속이 충분히 쌓였다
@@ -209,6 +221,8 @@ class Tracker:
         self.since_elevator = 99.0  # 마지막으로 엘리베이터라고 판단한 뒤 지난 시간(초)
         self.boarding = Boarding()
         self.ride = Ride()
+        self.disturbed = 0.0  # 마지막으로 걷거나 폰을 만진 시각
+        self.riding = False  # 지금의 엘리베이터 판단을 믿을 근거가 있었는지
         self.start_floor = self.floor = start_floor
         self.level0 = None  # 시작 층의 고도
         self.settle_until = -1.0
@@ -393,7 +407,6 @@ class Tracker:
         return result
 
     def _classify(self, t, x, sign):
-        self._x = x
         q = self.model.predict(np.array([x]))[0]
         riding = self.belief is not None and self.belief.argmax() in (3, 4)
         mag = sum(row[5] for row in list(self.ring)[-int(0.6 * FS):]) / int(0.6 * FS)
@@ -403,7 +416,30 @@ class Tracker:
             q, speed = self._use_ride(t, q, speed)
         self.belief, self.since_elevator = self.model.smooth(self.belief, q, speed, self.since_elevator,
                                                              self.c.boarding if boarded else 1.0)
-        return HIDDEN[int(self.belief.argmax())]
+        if self.c.ride and self.ride.sign:  # 출발을 찾았으면 확률이 천천히 쌓이기를 기다리지 않는다
+            self.belief = np.full(6, 0.01)
+            self.belief[3 if self.ride.sign > 0 else 4] = 0.95
+            self.since_elevator = 0.0
+        return self._check_ride(t, HIDDEN[int(self.belief.argmax())])
+
+    def _check_ride(self, t, state):
+        """근거 없는 엘리베이터를 정지로 바꾼다.
+
+        폰을 만지면 자기장 세기가 크게 변하고, 주머니에 넣으면 눌린 기압 때문에 높이가 1~2 m 튄다. SVM은 이것을
+        엘리베이터의 움직임으로 착각한다. 그래서 출발 가속을 찾았거나, 한동안 가만히 있었을 때만 엘리베이터로 믿는다.
+        확률(belief)은 고치지 않는다. 고치면 걷기 시작을 늦게 알아챈다.
+        """
+        recent = list(self.ring)[-int(FS):]
+        shake = math.sqrt(sum(r[1] for r in recent) / len(recent))
+        if shake > RIDE_SHAKE or sum(r[3] for r in recent) / len(recent) > HANDLED_TURN:
+            self.disturbed = t
+        if not state.startswith("elevator"):
+            self.riding = False
+            return state
+        ride = self.ride
+        if ride.sign or (ride.stopped is not None and t - ride.stopped < 5.0) or t - self.disturbed >= RIDE_TRUST:
+            self.riding = True
+        return state if self.riding else "idle"
 
     def _use_ride(self, t, q, speed):
         """출발·도착 가속으로 확률을 고친다. 기압은 1~4초 늦으므로, 움직이는 동안과 멈춘 직후에는 가속도를 더 믿는다."""
@@ -419,8 +455,6 @@ class Tracker:
         if ride.stopped is not None and t - ride.stopped < 5.0:
             # 멈췄는데 늦게 따라오는 기압을 이동이나 계단으로 착각하지 않게, 걷는지 서 있는지만 본다
             walking = q[0] + q[1]
-            if abs(self._slope(2.0)) > Model.FAST:
-                walking = float(self.model.ask("stepping", np.array([self._x]))[0])
             still = max(1 - walking, 0.01)
             inside = t - ride.stopped < self.c.leave
             return np.array([max(walking, 0.01), 0.01, still if inside else 0.01, 0.01 if inside else still]), speed
@@ -455,7 +489,6 @@ class Model:
     """
 
     QUESTIONS = {"stepping": STEPPING, "climbing": CLIMBING, "riding": RIDING}
-    FAST = 0.6  # 수직 속도(m/s)가 이보다 빠르면 걷는 중이라도 엘리베이터다. 계단으로는 0.3 m/s를 넘기 어렵다
 
     def __init__(self, svms, stay=0.99, trust=0.35, config=None):
         self.svms = svms  # {질문: {"weight": 특징별 가중치, "bias": 상수}}
@@ -475,9 +508,7 @@ class Model:
     def predict(self, X):
         """STATES 순서의 확률."""
         step, climb, ride = (self.ask(q, X) for q in self.QUESTIONS)
-        fast = 1 / (1 + np.exp(-np.clip((X[:, FEATURES.index("v2")] - self.FAST) / 0.05, -30, 30)))
-        p = np.stack([step * (1 - climb) * (1 - fast), step * climb * (1 - fast),
-                      (1 - step) * ride + step * fast, (1 - step) * (1 - ride) * (1 - fast)], 1)
+        p = np.stack([step * (1 - climb), step * climb, (1 - step) * ride, (1 - step) * (1 - ride)], 1)
         p = np.clip(p, 1e-3, 1.0)
         return p / p.sum(1, keepdims=True)
 
