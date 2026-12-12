@@ -1228,6 +1228,8 @@
     }
   ],
   "phone_offset_ms": 0.0,
+  "csv_shift_ms": -8500,
+  "csv_shift_note": "The labels were 8.5 s late (phone and laptop clocks differed). Times in label.csv, event.csv and floor.csv were moved 8.5 s earlier on 2026-12-12; the events and markers in this file keep the original times.",
   "reviewed": true,
   "reviewed_until_ns": "1797086095234463952",
   "revision": 150,
