@@ -9,7 +9,7 @@
 - accuracy  라벨 녹화로 전체·동작별 정확도와, 바뀐 동작을 알아채는 시간
 - rides     엘리베이터 출발을 알아채는 시간, 놓침, 잘못 울림
 - stairs    계단 오르기를 알아채는 시간, 놓침, 잘못 알림 (안드로이드)
-- walk      걷기와 정지 구별. 팀원의 규칙(analysis_walk-idle)과 비교하고, 걷기 판단의 특징을 바꿔 본다
+- walk      걷기와 정지 구별. 팀원의 규칙(analysis_walk-idle)과 비교한다
 - drift     수직 가속도에 일정한 편향을 더했을 때
 - long      녹화를 이어 붙여 오래 쓰면서 편향이 서서히 커질 때 (가장 오래 걸린다)
 
@@ -17,7 +17,7 @@
 - 라벨 녹화는 그 녹화를 빼고 학습한 모델로, 라벨 없는 녹화는 라벨 녹화 전체로 학습한 모델로 판단한다.
 - '엘리베이터'는 움직이는 동안과 도착 뒤 2초다 (realtime.only_moving). 타서 기다리는 시간은 '정지'다.
 - 엘리베이터와 계단의 실제 시각은 녹화를 다 보고 가속도와 기압으로 정한다. 손으로 누른 안드로이드 계단 라벨은 1~2초 늦다.
-- 평소와 다르게 걸은 구간(EXCLUDE)은 학습과 채점에서 뺀다. 그래서 정확도가 realtime.py를 실행한 값과 조금 다르다.
+- 평소와 다르게 걸은 구간(EXCLUDE)은 학습과 채점에서 뺀다.
 """
 
 import argparse
@@ -38,7 +38,6 @@ SKIP = 5.0  # 녹화의 처음과 끝 이 시간(초) 안에 시작한 계단은
 BIASES = (0.0, 0.06, -0.06, 0.15, -0.15)  # drift 시험에서 더하는 편향(m/s²). 녹화에서 추정한 편향은 보통 -0.05, 가장 커도 -0.13이다
 WARM = 1200.0  # long 시험에서 편향이 끝까지 커지는 데 걸리는 시간(초)
 GROWTH = (0.0, 0.15, -0.15, -0.3)  # long 시험에서 WARM초 동안 커지는 편향(m/s²)
-SHORT = ("rms1", "band_stride", "band_step", "band_mid", "band_high")  # 걷기 특징에서 최근 3초를 보는 것과 걸음 주파수를 뺀 것
 rt = wi = None  # realtime.py와 walking_idle.py. 작업 프로세스마다 setup()이 채운다
 
 
@@ -374,8 +373,7 @@ def walk(bench):
         print(f"  {name}: 걷기를 '정지'라고 하지 않은 비율 {np.mean(p[truth == 'walk'] != 'idle'):.0%}, "
               f"정지를 맞힌 비율 {np.mean(p[truth == 'idle'] == 'idle'):.0%}")
     print("  걷기 판단을 바꾸면:")
-    for name, kw in ((f"지금 (특징 {len(bench.names)}개)", {}), (f"특징 {len(SHORT)}개로 줄임", {"names": SHORT}),
-                     ("팀원의 규칙으로 대신함", {"rule": True})):
+    for name, kw in ((f"지금 (특징 {len(bench.names)}개)", {}), ("팀원의 규칙으로 대신함", {"rule": True})):
         records, preds = bench.scored(**kw)
         acc, balanced, recall, mat = rt.score(records, preds)
         starts = sum(np.sum((r["truth"] == "walk") & (p == "idle") & (r["t"] >= a) & (r["t"] < a + 5)) * rt.HOP

@@ -37,8 +37,8 @@ MODEL_PATH = Path(__file__).resolve().parent / "realtime_model.json"
 STATES = ("walk", "stairs", "elevator", "idle")  # 분류기가 구분하는 상태
 HIDDEN = ("walk", "stairs_up", "stairs_down", "elevator_up", "elevator_down", "idle")  # 평활에 쓰는 여섯 상태
 OUTPUTS = ("walk", "stairs_up", "stairs_down", "elevator", "idle")  # 채점하는 출력 (R1 네 가지 + 정지)
-STEPPING = ("rms1", "rms3", "band_stride", "band_step", "band_mid", "band_high", "peak_freq", "peak_share",
-            "steps", "step_size")  # '걷고 있나'를 묻는 SVM의 특징
+# '걷고 있나'를 묻는 SVM의 특징. 최근 3초를 보는 특징(걸음 수 등)은 걷기 시작을 늦게 알아채게 해서 쓰지 않는다
+STEPPING = ("rms1", "band_stride", "band_step", "band_mid", "band_high")
 CLIMBING = ("v_fused", "v2", "v4", "turn", "band_step", "band_mid", "peak_freq")  # 걷는 중 '계단인가'
 RIDING = ("v_fused", "v2", "a_low", "mag")  # 서 있는 중 '엘리베이터인가'
 FEATURES = tuple(dict.fromkeys(STEPPING + CLIMBING + RIDING))
@@ -49,6 +49,7 @@ MAG_QUIET = 4.0  # 자기장 세기의 2초 표준편차(μT)가 이보다 작�
 BOARD_CHANGE = 10.0  # 몇 걸음 걷고 멈춘 자리의 자기장 세기가 걷기 전과 이만큼(μT) 다르면 엘리베이터에 탄 것으로 추정한다
 BOARD_WALK = 12.0  # '몇 걸음'으로 보는 가장 긴 시간(초). 오래 걸으면 자리가 멀어져 자기장이 다른 것이 당연하다
 BOARD_HOLD = 30.0  # 탄 것 같은데 이 시간(초) 안에 움직이지 않으면 추정을 거둔다
+EXCLUDE = {"20261212-162106-app": (175.5, 243.5)}  # 평소와 다르게 걸어서 학습과 채점에서 빼는 구간 {녹화: (시작 초, 끝 초)}
 RIDE_SLACK = 0.15  # 출발·도착을 찾을 때 이보다 작은 수직 가속(m/s²)은 몸의 흔들림이나 센서 편향으로 보고 무시한다
 RIDE_START = 0.2  # 무시하고 남은 가속이 이만큼(m/s) 쌓이면 출발이다. 208관 엘리베이터는 0.5 m/s²로 2~3초 가속한다
 RIDE_EARLY = 0.05  # 옆으로 흔들리지 않을 때는 이만큼(m/s)만 쌓여도 출발로 본다. 조용히 서 있을 때는 0.025까지 쌓였다
@@ -70,7 +71,6 @@ class Config:
     """설계에서 고른 값. 노트북에서 하나씩 바꿔 가며 효과를 잰다."""
 
     stft: float = 2.56  # STFT 창 길이 K(초). 길면 주파수가, 짧으면 시간이 또렷하다
-    step_cut: float = 3.0  # 걸음 신호만 남기는 저역 필터의 차단 주파수(Hz)
     low_cut: float = 1.0  # 엘리베이터 가속만 남기는 저역 필터의 차단 주파수(Hz)
     fuse: float = 3.0  # 추측 항법을 기압으로 고치는 시간 상수(초)
     opportunistic: bool = False  # A3식 보정: 기압과 가속도의 2초 변화가 비슷할 때만 세게 고치고, 멈춰 있으면 속도를 0으로
@@ -204,8 +204,8 @@ class Tracker:
         self.tick = None  # 다음 고른 간격 시각의 번호
         self.pending = []  # 이번 칸(1/FS초)에 들어온 값들
         n = int(max(4.0, self.c.stft) * FS)
-        self.ring = deque(maxlen=n)  # (위쪽 가속도, 가속도 크기², 몸 도는 속도, 각속도 크기, 저역 가속도, 자기장 세기, 걸음 신호)
-        self.low, self.gait = Filter(self.c.low_cut, FS), Filter(self.c.step_cut, FS)
+        self.ring = deque(maxlen=n)  # (위쪽 가속도, 가속도 크기², 몸 도는 속도, 각속도 크기, 저역 가속도, 자기장 세기)
+        self.low = Filter(self.c.low_cut, FS)
         size = int(round(self.c.stft * FS))
         self.hann = 0.5 - 0.5 * np.cos(2 * np.pi * (np.arange(size) + 0.5) / size)
         self.nfft = 512
@@ -268,10 +268,10 @@ class Tracker:
             up, sq, yaw, spin, mag = (sum(c) / n for c in zip(*self.pending))
             self.pending.clear()
         elif self.ring:
-            up, sq, yaw, spin, _, mag, _ = self.ring[-1]
+            up, sq, yaw, spin, _, mag = self.ring[-1]
         else:
             return
-        self.ring.append((up, sq, yaw, spin, self.low(up), mag, self.gait(up)))
+        self.ring.append((up, sq, yaw, spin, self.low(up), mag))
         self.ride(t, up, sq)
         if t < self.c.settle:
             self.v = 0.0
@@ -349,12 +349,12 @@ class Tracker:
         """시각 t까지의 값으로 만든 특징과 움직이는 방향(+1 위, -1 아래). 값이 모자라면 None."""
         if not self.baro or len(self.ring) < FS * 0.8 or t - self.tick / FS > 0.5:
             return None
-        up, sq, yaw, spin, low, mag, gait_wave = np.array(self.ring).T
+        up, sq, yaw, spin, low, mag = np.array(self.ring).T
 
         def last(x, seconds):
             return x[-int(seconds * FS):]
 
-        rms1, rms3 = math.sqrt(last(sq, 1.0).mean()), math.sqrt(last(sq, 3.0).mean())
+        rms1 = math.sqrt(last(sq, 1.0).mean())
         v2, v4 = self._slope(2.0), self._slope(4.0)
         if self.c.opportunistic and rms1 < 0.35 and last(spin, 1.0).mean() < STATIC_TURN \
                 and abs(v2) < 0.05 and abs(last(low, 1.0)).max() < 0.15:
@@ -366,21 +366,15 @@ class Tracker:
         bands = [float(power[(f >= a) & (f < b)].sum()) for a, b in BANDS]
         gait = (f >= BANDS[0][0]) & (f < BANDS[1][1])
         peak = int(np.argmax(np.where(gait, power, 0)))
-        near = (f >= f[peak] - 0.4) & (f <= f[peak] + 0.4)
-        wave = last(gait_wave, 3.0) - last(gait_wave, 3.0).mean()
-        gap = int(0.3 * FS)  # 걸음 사이는 0.3초보다 길다: 그 안에서는 가장 높은 꼭대기 하나만 센다
-        tops = [wave[i] for i in range(1, len(wave) - 1)
-                if wave[i] >= 0.5 and wave[i] == wave[max(0, i - gap):i + gap + 1].max()]
         sign = 1.0 if self.v + v2 + v4 >= 0 else -1.0  # 방향을 없앤다: 주로 움직이는 쪽이 +
 
         def log(x):
             return math.log(math.sqrt(x) + 0.05)
 
         x = {
-            "rms1": math.log(rms1 + 0.05), "rms3": math.log(rms3 + 0.05),
+            "rms1": math.log(rms1 + 0.05),
             "band_stride": log(bands[0]), "band_step": log(bands[1]), "band_mid": log(bands[2]), "band_high": log(bands[3]),
-            "peak_freq": float(f[peak]), "peak_share": float(power[near].sum() / (power[f >= 0.3].sum() + 1e-9)),
-            "steps": len(tops) * FS / len(wave), "step_size": math.log(float(np.median(tops)) if tops else 0.4),
+            "peak_freq": float(f[peak]),
             "turn": abs(float(last(yaw, 1.5).mean())),
             "a_low": math.log(float(np.abs(last(low, 1.5)).mean()) + 0.05),
             "v_fused": min(sign * self.v, 2.0), "v2": min(sign * v2, 2.0), "v4": min(sign * v4, 2.0),
@@ -676,9 +670,13 @@ def collect(folder, config=None):
     t = np.array([s["t"] for s in steps])
     pressed = read_truth(folder, rows[0][0], (rows[-1][0] - rows[0][0]) / 1e9)
     segments = only_moving(pressed, actual_rides(rows))
+    truth = truth_at(segments, t)
+    if folder.name in EXCLUDE:
+        a, b = EXCLUDE[folder.name]
+        truth[(t > a) & (t < b)] = ""
     meta = json.loads((folder / "meta.json").read_text(encoding="utf-8-sig"))
     return {"name": folder.name, "android": "android" in meta.get("source", ""), "rows": rows, "t": t, "pressed": pressed,
-            "X": np.array([s["x"] for s in steps]), "segments": segments, "truth": truth_at(segments, t)}
+            "X": np.array([s["x"] for s in steps]), "segments": segments, "truth": truth}
 
 
 def train(recordings, config=None):
