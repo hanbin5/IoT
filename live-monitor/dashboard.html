@@ -1,16 +1,22 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>실시간 행동·층 모니터</title>
 <style>body{margin:0;background:#f3f6fa;color:#132338;font:16px system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:25px}h1{font-size:26px}header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}select,button{padding:10px;border:1px solid #b6c2d0;border-radius:8px;background:white}#status{padding:14px;background:#fff0ce;border-radius:10px;margin:16px 0}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,section{background:white;border-radius:12px;padding:18px;margin-bottom:15px;border:1px solid #e0e6ed}.value{font-size:30px;font-weight:700;margin-top:8px}.hint{font-size:13px;color:#52647a;line-height:1.6}.plots{display:grid;grid-template-columns:1fr 1fr;gap:16px}canvas{width:100%;height:235px;display:block}section h2{font-size:17px;margin:0 0 10px}@media(max-width:750px){.cards,.plots{grid-template-columns:1fr 1fr}.plots{display:block}.value{font-size:24px}}.label-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.label-buttons input,#shiftSeconds{width:100px}input{padding:7px}button,a{cursor:pointer}button:disabled{opacity:.45;cursor:default}#labelDownload{padding:10px}#labelChart{border:1px solid #ccd6e0;box-sizing:border-box}#annotationMessage{font-size:14px;color:#225c80}#annotationPanel{margin-top:16px;overflow-wrap:anywhere}#eventList{box-sizing:border-box} </style>
 <main><header><div><h1>실시간 행동 · 층 모니터 v2 · 정답 라벨링</h1><div class="hint">1층 시작 · 휴대폰 센서 → 노트북 분석 · 최근 10분 그래프</div></div><select id="session"><option value="">최근 수신 측정 자동 선택</option></select></header>
-<div id="status" role="status">휴대폰 연결을 기다립니다.</div><div class="cards"><div class="card">행동<div class="value" id="activity">—</div></div><div class="card">현재 층<div class="value" id="floor">—</div></div><div class="card">상대높이<div class="value" id="height">—</div></div><div class="card">기압 변화<div class="value" id="pressure">—</div></div></div>
+<div id="status" role="status">휴대폰 연결을 기다립니다.</div>
 
 <section id="annotationPanel">
 <h2>정답 라벨링 · 관찰자가 직접 입력</h2>
 <p class="hint">버튼을 누른 시각부터 다음 라벨까지 유지됩니다. 계단참에서는 계단 라벨을 유지하세요. 추정 결과는 정답에 자동 입력되지 않습니다.</p>
 <div id="annotationSession" class="hint">측정을 기다립니다.</div>
+<style>#truth{display:block;background:#133449;color:white;border-radius:12px;padding:14px;margin:10px 0;font-size:22px;font-weight:700}
+#annotationPanel button[aria-pressed=true]{background:#087362;color:white;outline:3px solid #78dbc4}</style>
+<output id="truth">동작 미입력 · 층 미입력</output>
 <div id="liveLabels" class="label-buttons"></div>
-<label><input id="hotkeys" type="checkbox"> 숫자 1~6 단축키 사용 (입력 칸에서는 비활성)</label>
+<div class="label-buttons" id="floors">출발층 또는 도착층 · Shift + 숫자</div>
+<div id="eventButtons" class="label-buttons"></div>
+<div id="eventSummary" class="hint" aria-live="polite"></div>
+<label><input id="hotkeys" type="checkbox" checked> 단축키 사용 · 숫자 1~6 동작 · Shift+1~6 층 · 영문 키 이벤트 · Q 현재 상태 확인 (입력 칸에서는 비활성)</label>
 <p id="clockStatus" class="hint">브라우저 시간 확인 중…</p>
-<p class="hint">휴대폰 시계는 자동 검증할 수 없습니다. 휴대폰 시계 − 노트북 서버 시계 (ms):
+<p class="hint">측정 휴대폰에서 http://노트북IP:포트/sync 를 열어 시계를 맞추세요.<br>수동 설정 · 휴대폰 시계 − 노트북 서버 시계 (ms):
 <input id="phoneOffset" type="number" value="0" step="1" style="width:110px"> <button id="saveOffset">이후 입력에 적용</button>
 <br>기본 0은 두 기기의 시계가 같다는 가정입니다. 이 값 변경은 기존 라벨을 이동하지 않습니다.</p>
 <div class="label-buttons"><button id="undoLabel">마지막 변경 되돌리기</button><button id="openEditor">전체 기록 / 경계 편집</button><button id="exportRecording">센서 + 라벨 저장 / ZIP 다운로드</button><a id="labelDownload" download="label.csv">label.csv 다운로드</a></div>
@@ -19,16 +25,23 @@
 <p class="hint">그래프 클릭: 시각 선택 · 경계선 드래그: 시간 수정 · 아래 목록: 수정할 경계 선택. 센서 수신 후 전체 기록을 새로 불러오세요. 첫 라벨 전은 미라벨, 마지막 라벨은 마지막 센서 시각까지입니다.</p>
 <div class="label-buttons"><label>시작 초 <input id="viewStart" type="number" step="0.1" value="0"></label><label>종료 초 <input id="viewEnd" type="number" step="0.1" value="60"></label><button id="applyView">범위 적용</button><button id="fullView">전체</button><button id="nearView">선택 경계 ±10초</button><button id="refreshChart">그래프 새로고침</button></div>
 <label>그래프 값 <select id="plotMetric"><option value="h">상대높이 (m)</option><option value="p">기압 변화 (hPa)</option><option value="e">보행 진동 (가속도 표준편차)</option></select></label>
+<div class="label-buttons"><label>순간 이벤트 <select id="markerList"></select></label>
+<button id="moveMarker">그래프 선택 시각으로 이동</button><button id="deleteMarker">이벤트 삭제</button></div>
 <canvas id="labelChart" style="height:300px;touch-action:none" aria-label="라벨 경계 편집 그래프"></canvas>
 <div class="hint" id="cursorText"></div>
 <label>경계 선택 <select id="eventList" size="6" style="width:100%;margin:10px 0"></select></label>
 <div class="label-buttons"><label>경계 시각 (초) <input id="eventTime" type="number" step="0.1" min="0"></label><button id="moveExact">시각 적용</button><button data-nudge="-1">−1초</button><button data-nudge="-.1">−0.1초</button><button data-nudge=".1">+0.1초</button><button data-nudge="1">+1초</button><button id="deleteLabel">선택 경계 삭제</button></div>
 <div class="label-buttons"><select id="editLabel"></select><button id="relabel">선택 라벨 변경</button><button id="addAtCursor">그래프 선택 시각에 추가</button></div>
-<p>전체 라벨 이동 (초): <input id="shiftSeconds" type="number" step="0.1" value="0"> <button id="shiftLabels">일괄 이동</button></p>
+<p>전체 라벨 및 이벤트 이동 (초): <input id="shiftSeconds" type="number" step="0.1" value="0"> <button id="shiftLabels">일괄 이동</button></p>
 <label><input id="reviewed" type="checkbox"> 정답 검토 완료 (경계 수정 시 해제)</label>
 </div>
 </section>
-<div id="time" class="hint"></div><div id="diagnostics" class="card hint" style="margin-top:12px" aria-live="polite"></div><div class="plots"><section><h2>행동 추정</h2><canvas id="ca"></canvas></section><section><h2>현재 층 / 시작 층 = 1층</h2><canvas id="cf"></canvas></section><section><h2>상대높이 (m)</h2><canvas id="ch"></canvas></section><section><h2>기압 변화 (hPa)</h2><canvas id="cp"></canvas></section></div>
+<h2>자동 추정 참고용</h2><div class="cards"><div class="card">행동<div class="value" id="activity">—</div></div><div class="card">현재 층<div class="value" id="floor">—</div></div><div class="card">상대높이<div class="value" id="height">—</div></div><div class="card">기압 변화<div class="value" id="pressure">—</div></div></div>
+<div id="time" class="hint"></div><div id="diagnostics" class="card hint" style="margin-top:12px" aria-live="polite"></div><div class="plots"><section><h2>행동 추정</h2><canvas id="ca"></canvas></section>
+<h2>자동 추정 참고용</h2><div class="cards"><div class="card">행동<div class="value" id="activity">—</div></div><div class="card">현재 층<div class="value" id="floor">—</div></div><div class="card">상대높이<div class="value" id="height">—</div></div><div class="card">기압 변화<div class="value" id="pressure">—</div></div></div><section><h2>현재 층 / 시작 층 = 1층</h2><canvas id="cf"></canvas></section>
+<h2>자동 추정 참고용</h2><div class="cards"><div class="card">행동<div class="value" id="activity">—</div></div><div class="card">현재 층<div class="value" id="floor">—</div></div><div class="card">상대높이<div class="value" id="height">—</div></div><div class="card">기압 변화<div class="value" id="pressure">—</div></div></div><section><h2>상대높이 (m)</h2><canvas id="ch"></canvas></section>
+<h2>자동 추정 참고용</h2><div class="cards"><div class="card">행동<div class="value" id="activity">—</div></div><div class="card">현재 층<div class="value" id="floor">—</div></div><div class="card">상대높이<div class="value" id="height">—</div></div><div class="card">기압 변화<div class="value" id="pressure">—</div></div></div><section><h2>기압 변화 (hPa)</h2><canvas id="cp"></canvas></section>
+<h2>자동 추정 참고용</h2><div class="cards"><div class="card">행동<div class="value" id="activity">—</div></div><div class="card">현재 층<div class="value" id="floor">—</div></div><div class="card">상대높이<div class="value" id="height">—</div></div><div class="card">기압 변화<div class="value" id="pressure">—</div></div></div></div>
 <p class="hint">출력은 0.25초 간격이며 휴대폰 전송은 약 0.5초 간격입니다. 빠른 판정은 긴 추세로 검증하며 수정될 수 있습니다. 방향·층 높이가 일치하면 계단 종료 유예를 단축합니다. 기본 계단참 3초 유예 · 측정 중 네트워크가 끊기면 휴대폰 원본을 재전송하며, 따라잡는 동안 과거 데이터 처리 상태를 표시합니다. 숫자는 추정값입니다.</p></main>
 <script>
 const $=id=>document.getElementById(id),labels=['정지','평지 걷기','계단 오르기','계단 내려가기','엘리베이터'];let history=[];

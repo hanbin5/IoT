@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from engine import Engine, VERSION
 from annotations import Annotations, Conflict
+from experiment import inference_rows
 
 ROOT=Path(__file__).resolve().parent
 
@@ -30,7 +31,8 @@ class Store:
             with self.db:
                 self.db.execute('DELETE FROM results_fast WHERE key=? AND profile=?',(key,self.profile))
                 for (body,) in self.db.execute('SELECT body FROM batches WHERE key=? ORDER BY batch',(key,)):
-                    result=e.feed(json.loads(body)['payload'])
+                    sensor_rows=inference_rows(json.loads(body)['payload'])
+                    result=e.feed(sensor_rows) if sensor_rows else []
                     self.db.executemany('INSERT INTO results_fast VALUES(?,?,?,?)',[(key,self.profile,r['seq'],json.dumps(r,ensure_ascii=False,allow_nan=False)) for r in result])
             self.engines[key]=e
             if len(self.engines)>8:self.engines.popitem(last=False)
@@ -57,9 +59,10 @@ class Store:
                 return dict(ok=True,session=sid,duplicate=True)
             last=self.db.execute('SELECT MAX(batch) FROM batches WHERE key=?',(key,)).fetchone()[0]
             if last is not None and batch<last:raise ValueError('Out-of-order batch: send oldest pending batch first')
+            sensor_rows=inference_rows(rows)
             engine=self.engine(key)
             try:
-                results=engine.feed(rows)
+                results=engine.feed(sensor_rows) if sensor_rows else []
                 with self.db:
                     self.db.execute('INSERT INTO sessions VALUES(?,?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET received=excluded.received,queued=excluded.queued',
                                     (key,sid,device,json.dumps(p.get('meta',{})),time.time(),queued))
@@ -67,8 +70,11 @@ class Store:
                     self.db.executemany('INSERT INTO results_fast VALUES(?,?,?,?)',[(key,self.profile,r['seq'],json.dumps(r,ensure_ascii=False,allow_nan=False)) for r in results])
             except Exception:
                 self.engines.pop(key,None);raise
-            if self.db.execute('SELECT 1 FROM annotation_bounds WHERE key=?',(key,)).fetchone():self.annotations.observe(key,rows)
-            else:self.annotations.bounds(key)
+            if sensor_rows:
+                if self.db.execute('SELECT 1 FROM annotation_bounds WHERE key=?',(key,)).fetchone():
+                    self.annotations.observe(key,sensor_rows)
+                else:
+                    self.annotations.bounds(key)
             elapsed=(time.perf_counter()-started)*1000
             with self.db:
                 self.db.execute('INSERT INTO diagnostics VALUES(?,?,?,?,0) ON CONFLICT(key) DO UPDATE SET arrived=excluded.arrived,completed=excluded.completed,processing_ms=excluded.processing_ms,duplicate=0',(key,arrived,time.time(),elapsed))
@@ -101,6 +107,7 @@ class Handler(BaseHTTPRequestHandler):
         received_ns=time.time_ns()
         u=urlparse(self.path)
         if u.path=='/':return self.reply(200,(ROOT/'dashboard.html').read_bytes(),'text/html; charset=utf-8')
+        if u.path=='/sync':return self.reply(200,(ROOT/'sync.html').read_bytes(),'text/html; charset=utf-8')
         if u.path=='/annotation.js':return self.reply(200,(ROOT/'annotation.js').read_bytes(),'text/javascript; charset=utf-8')
         if u.path=='/api/clock':return self.reply(200,dict(received_ns=str(received_ns),sent_ns=str(time.time_ns())))
         if u.path in ('/api/annotations','/api/annotation-chart','/api/labels.csv','/api/export'):

@@ -1,0 +1,42 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>측정 기기 시간 맞추기</title>
+<style>body{font:18px/1.6 system-ui;margin:8vw;color:#16354e}select,button{font:inherit;width:100%;padding:12px;margin:8px 0}button{background:#145e58;color:white;border:0;border-radius:10px}</style>
+<h2>휴대폰 시간 맞추기</h2>
+<p>측정 중인 휴대폰에서만 실행하세요. 노트북에 표시된 측정 이름과 번호를 확인하세요. 이후 입력부터 적용됩니다.</p>
+<select id="sessions" aria-label="측정 선택"></select><button id="run" disabled>시계 차이 측정 및 적용</button>
+<p id="info" role="status"></p>
+<script>
+const list=document.querySelector('#sessions'), run=document.querySelector('#run'), info=document.querySelector('#info');
+async function request(url,body){
+ const res=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(4000),
+   ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+ const data=await res.json();
+ if(!res.ok)throw Error(data.error||res.status);
+ return data;
+}
+request('/api/state').then(d=>{
+ for(const s of d.sessions)list.add(new Option(s.name+' · '+s.key.slice(0,8),s.key));
+ run.disabled=!list.value;
+ if(!list.value)info.textContent='앱에서 측정을 시작한 뒤 새로고침하세요.';
+}).catch(e=>info.textContent=e.message);
+run.onclick=async()=>{
+ run.disabled=list.disabled=true;
+ info.textContent='왕복 시간 측정 중…';
+ try{
+  const key=list.value, doc=await request('/api/annotations?session='+encodeURIComponent(key));
+  const samples=[];
+  for(let i=0;i<9;i++){
+    const start=Date.now(), a=performance.now(), r=await request('/api/clock'), end=Date.now();
+    const received=Number(BigInt(r.received_ns)/1000n)/1000, sent=Number(BigInt(r.sent_ns)/1000n)/1000;
+    const rtt=performance.now()-a-(sent-received);
+    if(rtt>=0&&rtt<=100&&Math.abs(end-start-(performance.now()-a))<5)
+      samples.push({rtt,ms:((start-received)+(end-sent))/2});
+  }
+  const best=samples.sort((a,b)=>a.rtt-b.rtt).slice(0,3).sort((a,b)=>a.ms-b.ms);
+  if(best.length<3||best[2].ms-best[0].ms>20)throw Error('연결이 불안정합니다. 다시 시도하세요.');
+  const {ms,rtt}=best[1];
+  await request('/api/annotations',{key,revision:doc.revision,op:'sync_phone',milliseconds:ms,rtt_ms:rtt});
+  info.textContent='적용 완료 · '+ms.toFixed(1)+' ms · 노트북에서 보정값을 확인한 뒤 측정 앱으로 돌아가세요.';
+ }catch(e){info.textContent=e.message;}finally{run.disabled=list.disabled=false;}
+};
+</script></html>
