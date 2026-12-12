@@ -1,0 +1,118 @@
+{
+  "events": [
+    {
+      "id": "01ea10a66c4d421d895f5b22e60ffd3d",
+      "time": "1797064277338938477",
+      "label": "walk",
+      "source": "live",
+      "created_server_ns": "1797064284344211700",
+      "sync": {
+        "rtt_ms": 8.27880859375,
+        "browser_offset_ms": 1.03857421875,
+        "age_ms": 12767.0
+      },
+      "edited": true
+    },
+    {
+      "id": "1202fbf2e0af462fb3a33af3db0d4bc0",
+      "time": "1797064286808038574",
+      "label": "idle",
+      "source": "live",
+      "created_server_ns": "1797064293813250400",
+      "sync": {
+        "rtt_ms": 8.27880859375,
+        "browser_offset_ms": 1.03857421875,
+        "age_ms": 22235.900146484375
+      },
+      "edited": true
+    },
+    {
+      "id": "8e161ec45fa346afa847e04e55b98c8b",
+      "time": "1797064296966186035",
+      "label": "walk",
+      "source": "live",
+      "created_server_ns": "1797064303973622200",
+      "sync": {
+        "rtt_ms": 7.280029296875,
+        "browser_offset_ms": 0.7860107421875,
+        "age_ms": 2382.800048828125
+      },
+      "edited": true
+    },
+    {
+      "id": "336e25a3813b4533955af5276718119d",
+      "time": "1797064310913085938",
+      "label": "idle",
+      "source": "live",
+      "created_server_ns": "1797064317927878800",
+      "sync": {
+        "rtt_ms": 7.280029296875,
+        "browser_offset_ms": 0.7860107421875,
+        "age_ms": 16329.699951171875
+      },
+      "edited": true
+    },
+    {
+      "id": "0a4ca2cf12914c45bb9f6d6e351ee296",
+      "time": "1797064330297634521",
+      "label": "walk",
+      "source": "live",
+      "created_server_ns": "1797064337301032700",
+      "sync": {
+        "rtt_ms": 7.5791015625,
+        "browser_offset_ms": 0.734619140625,
+        "age_ms": 5728.5
+      },
+      "edited": true
+    },
+    {
+      "id": "2411448b167d4c8fbe8fcfecadf382e9",
+      "time": "1797064348312534668",
+      "label": "idle",
+      "source": "live",
+      "created_server_ns": "1797064355319193700",
+      "sync": {
+        "rtt_ms": 7.5791015625,
+        "browser_offset_ms": 0.734619140625,
+        "age_ms": 23743.39990234375
+      },
+      "edited": true
+    },
+    {
+      "id": "187b185b4a414f43802d8aaa8eb01f8e",
+      "time": "1797064363863681152",
+      "label": "walk",
+      "source": "live",
+      "created_server_ns": "1797064370923413600",
+      "sync": {
+        "rtt_ms": 7.577880859375,
+        "browser_offset_ms": 0.7811279296875,
+        "age_ms": 9277.10009765625
+      },
+      "edited": true
+    },
+    {
+      "id": "ea675895bed54a04a525aa99d94a5709",
+      "time": "1797064382758281250",
+      "label": "idle",
+      "source": "live",
+      "created_server_ns": "1797064389761974100",
+      "sync": {
+        "rtt_ms": 7.577880859375,
+        "browser_offset_ms": 0.7811279296875,
+        "age_ms": 28171.60009765625
+      },
+      "edited": true
+    }
+  ],
+  "markers": [],
+  "phone_offset_ms": 0,
+  "reviewed": true,
+  "reviewed_until_ns": "1797064393900247194",
+  "revision": 12,
+  "session_key": "3e680f555a7e7afe87ea29f8",
+  "time_unit": "unix_epoch_nanoseconds",
+  "semantics": "each label holds until next change; before first is unlabelled; last ends at final sensor sample",
+  "clock_note": "browser/server midpoint sync only; phone clock offset is manual, not measured",
+  "sensor_files": "use dashboard export to snapshot all received sensor rows"
+}
