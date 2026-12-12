@@ -38,7 +38,7 @@ STATES = ("walk", "stairs", "elevator", "idle")  # 분류기가 구분하는 상
 HIDDEN = ("walk", "stairs_up", "stairs_down", "elevator_up", "elevator_down", "idle")  # 평활에 쓰는 여섯 상태
 OUTPUTS = ("walk", "stairs_up", "stairs_down", "elevator", "idle")  # 채점하는 출력 (R1 네 가지 + 정지)
 # '걷고 있나'를 묻는 SVM의 특징. 최근 3초를 보는 특징(걸음 수 등)은 걷기 시작을 늦게 알아채게 해서 쓰지 않는다
-STEPPING = ("rms1", "band_stride", "band_step", "band_mid", "band_high")
+STEPPING = ("rms_half", "band_stride", "band_step", "band_mid", "band_high")
 CLIMBING = ("v_fused", "v2", "v4", "turn", "band_step", "band_mid", "peak_freq")  # 걷는 중 '계단인가'
 RIDING = ("v_fused", "v2", "a_low", "mag")  # 서 있는 중 '엘리베이터인가'
 FEATURES = tuple(dict.fromkeys(STEPPING + CLIMBING + RIDING))
@@ -70,6 +70,7 @@ SPACING = 3.5025
 class Config:
     """설계에서 고른 값. 노트북에서 하나씩 바꿔 가며 효과를 잰다."""
 
+    slow_baro_ascent: bool = False  # 저주기 기압계 계단 오르기 보정 실험
     stft: float = 2.56  # STFT 창 길이 K(초). 길면 주파수가, 짧으면 시간이 또렷하다
     low_cut: float = 1.0  # 엘리베이터 가속만 남기는 저역 필터의 차단 주파수(Hz)
     fuse: float = 3.0  # 추측 항법을 기압으로 고치는 시간 상수(초)
@@ -354,9 +355,9 @@ class Tracker:
         def last(x, seconds):
             return x[-int(seconds * FS):]
 
-        rms1 = math.sqrt(last(sq, 1.0).mean())
+        rms_half = math.sqrt(last(sq, 0.5).mean())
         v2, v4 = self._slope(2.0), self._slope(4.0)
-        if self.c.opportunistic and rms1 < 0.35 and last(spin, 1.0).mean() < STATIC_TURN \
+        if self.c.opportunistic and math.sqrt(last(sq, 1.0).mean()) < 0.35 and last(spin, 1.0).mean() < STATIC_TURN \
                 and abs(v2) < 0.05 and abs(last(low, 1.0)).max() < 0.15:
             self.v *= 0.8  # 멈춰 있는 것이 확실하다: 쌓인 속도 오차를 지우고, 이때의 평균을 편향으로 배운다
             self.bias += 0.05 * (float(last(up, 1.0).mean()) - self.bias)
@@ -372,7 +373,7 @@ class Tracker:
             return math.log(math.sqrt(x) + 0.05)
 
         x = {
-            "rms1": math.log(rms1 + 0.05),
+            "rms_half": math.log(rms_half + 0.05),
             "band_stride": log(bands[0]), "band_step": log(bands[1]), "band_mid": log(bands[2]), "band_high": log(bands[3]),
             "peak_freq": float(f[peak]),
             "turn": abs(float(last(yaw, 1.5).mean())),
@@ -402,6 +403,15 @@ class Tracker:
         mag = sum(row[5] for row in list(self.ring)[-int(0.6 * FS):]) / int(0.6 * FS)
         boarded = self.boarding(t, q[0] + q[1], mag, riding)
         speed = sign * sum(x[FEATURES.index(k)] for k in ("v_fused", "v2", "v4")) / 3
+        # 느린 기압계에서 두 시간 구간이 모두 상승을 가리키면 보행 확률을 계단 쪽으로 옮긴다.
+        if (self.c.slow_baro_ascent and not self.ride.sign and len(self.baro) >= 4
+                and self.baro[-1][0] - self.baro[-4][0] > 1.5):
+            v2, v4 = self._slope(2.0), self._slope(4.0)
+            step = q[0] + q[1]
+            if 0.12 < v2 < 0.55 and v4 > 0.07 and step > 0.65:
+                q[1] = max(q[1], step * 0.97)
+                q[0] = step - q[1]
+                speed = max(speed, 0.15)
         if self.c.ride:
             q, speed = self._use_ride(t, q, speed)
         self.belief, self.since_elevator = self.model.smooth(self.belief, q, speed, self.since_elevator,
@@ -495,6 +505,9 @@ class Model:
         b = (np.full(6, 1 / 6) if belief is None else belief) @ move
         if since_elevator < 4.0:
             b[1:3] *= 0.1  # 엘리베이터에서 내리자마자 계단일 수는 없다. 늦게 따라오는 기압을 계단으로 착각하지 않게 한다
+        # 하강 진입 때만 약한 하강 증거를 낮춘다. 계단참에서 기존 하강 상태는 유지한다.
+        if belief is not None and belief.argmax() != HIDDEN.index("stairs_down") and speed > -0.15:
+            evidence[HIDDEN.index("stairs_down")] *= 0.1
         b = b * evidence ** self.trust
         b /= b.sum()
         return b, (0.0 if b.argmax() in (3, 4) else since_elevator + HOP)

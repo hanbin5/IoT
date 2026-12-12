@@ -245,7 +245,8 @@ def judge(job):
 
 
 class Bench:
-    def __init__(self, tracker, jobs):
+    def __init__(self, tracker, jobs, slow_baro_ascent=False):
+        self.slow_baro_ascent = slow_baro_ascent
         setup(tracker)
         self.tracker, self.jobs, self.models, self.cache = tracker, jobs, {}, {}
         folders = [(f, True) for f in rt.labeled_folders()] + [(f, False) for f in unlabeled_folders()]
@@ -261,6 +262,10 @@ class Bench:
         if names not in self.models:
             jobs = self.labeled + [None]
             self.models[names] = dict(zip(jobs, self.pool.map(fit, [(i, names) for i in jobs], chunksize=1)))
+            if self.slow_baro_ascent:
+                from dataclasses import replace
+                for model in self.models[names].values():
+                    model.config = replace(model.config, slow_baro_ascent=True)
         models, which = self.models[names], self.labeled if only == "labeled" else range(len(self.data))
         todo = [i for i in which if (names, bias, rule, i) not in self.cache]
         jobs = [(i, models.get(i, models[None]), names, bias, rule) for i in todo]
@@ -444,10 +449,13 @@ def main():
     parser.add_argument("tests", nargs="*", metavar="시험", help=f"{', '.join(TESTS)} (기본: 모두)")
     parser.add_argument("--tracker", type=Path, default=HERE / "realtime.py", help="채점할 realtime.py")
     parser.add_argument("--jobs", type=int, default=os.cpu_count(), help="한꺼번에 쓸 프로세스 수")
+    parser.add_argument("--slow-baro-ascent", action="store_true", help="저주기 기압계 상승 보정 실험")
     args = parser.parse_args()
     if unknown := [t for t in args.tests if t not in TESTS]:
         parser.error(f"모르는 시험: {', '.join(unknown)}")
-    bench = Bench(args.tracker.resolve(), args.jobs)
+    bench = Bench(args.tracker.resolve(), args.jobs, args.slow_baro_ascent)
+    if args.slow_baro_ascent:
+        print("저주기 기압계 상승 보정 사용")
     print(f"녹화 {len(bench.data)}개 (라벨 {len(bench.labeled)}개), {args.tracker}")
     for name in args.tests or TESTS:
         title, test = TESTS[name]
