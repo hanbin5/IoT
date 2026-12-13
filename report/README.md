@@ -1,6 +1,6 @@
 # 보고서 (LaTeX)
 
-고친 뒤 명령 하나로 PDF를 만든다. 결과는 **`report/build/report.pdf`**에 나온다. 명령은 모두 저장소 맨 위 폴더에서 실행한다.
+고친 뒤 명령 하나로 PDF를 만든다. 결과는 **`report/build/report.pdf`**에 나오고, 성공할 때마다 팀이 커밋해 공유하는 **`report/main.pdf`**에도 같은 내용이 복사된다. 보고서를 고쳐 푸시할 때는 `main.pdf`도 함께 커밋한다. 명령은 모두 저장소 맨 위 폴더에서 실행한다.
 
 과목 보고서는 [ICML 2026 공식 템플릿](https://icml.cc/Conferences/2026/AuthorInstructions)의 프리프린트 형식(US Letter, 2단, 저자–연도 인용)을 쓴다. [공식 배포본](https://media.icml.cc/Conferences/ICML2026/Styles/icml2026.zip)의 `icml2026.sty`와 `icml2026.bst`는 수정하지 않고, 한국어 글꼴과 보고서용 설정은 `style.tex`에 둔다.
 
