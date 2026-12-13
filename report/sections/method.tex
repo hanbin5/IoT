@@ -1,0 +1,40 @@
+% 출처: README.md 2~4절, analysis/stairs.md 1절
+\section{동작 인식 방법}
+\label{sec:method}
+
+판단기는 라벨을 붙인 녹화로 학습하고, 0.2초마다 지금 동작을 판단한다. 먼저 걷고 있는지 보고, 걷는 중이면 계단인지 본다.
+
+\todo{전체 처리 순서를 그림으로 정리}
+
+\subsection{걷기와 정지}
+
+\todo{걷기와 정지를 나누는 특징과 모델}
+
+\subsection{계단 오르기와 내려가기}
+
+기압계로 높이가 변하는 방향을 보고 오르기와 내려가기를 가른다. 기압은 늦게 변하므로 가속도계로 본 흔들림과 걸음 빠르기를 함께 쓴다.
+
+\todo{계단 판단에 쓰는 특징과 모델}
+
+\subsection{엘리베이터}
+\label{sec:elevator}
+
+엘리베이터는 출발하면 약 0.5\,m/s\textsuperscript{2}로 2.4--3.6초 동안 한쪽으로 가속하고, 멈출 때는 반대쪽으로 가속한다(그림~\ref{fig:ride}). 서 있는 사람이 2초 넘게 한쪽으로만 가속하기는 어려우므로, 기압을 기다리지 않고 쓸 수 있는 단서다. 가속도의 이런 모양으로 엘리베이터를 찾는 방법은 선행 연구에서도 쓰였다~\citep{decock2021}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{ride_acceleration.png}
+  \caption{엘리베이터 이동의 수직 가속도를 출발과 도착에 맞춰 겹친 그림. 중력을 뺀 값이고, 가는 쪽이 +다.}
+  \label{fig:ride}
+\end{figure}
+
+출발은 누적합(CUSUM)으로 찾는다. 센서 편향을 뺀 위쪽 가속도를 $x_k$라고 하면, 위쪽과 아래쪽을 식~\eqref{eq:cusum}처럼 따로 쌓는다. 한쪽 값이 기준을 넘으면 그 방향으로 출발한 것으로 본다.
+\begin{equation}
+  \label{eq:cusum}
+  \begin{aligned}
+    S^{\uparrow}_k   &= \max\bigl(0,\; S^{\uparrow}_{k-1} + (x_k - 0.15)\,\Delta t\bigr), \\
+    S^{\downarrow}_k &= \max\bigl(0,\; S^{\downarrow}_{k-1} + (-x_k - 0.15)\,\Delta t\bigr).
+  \end{aligned}
+\end{equation}
+
+\todo{출발·도착 기준값, 취소와 확인 규칙 (README.md 4절)}

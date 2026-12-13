@@ -1,0 +1,13 @@
+% 출처: term-project-analysis.md 2.5절 ③, estimator/README.md
+\section{층 추정}
+\label{sec:floor}
+
+시작 층을 알고 있으므로, 시작할 때의 기압 $P_0$을 기준으로 지금 기압 $P$를 상대 높이로 바꾼다.
+\begin{equation}
+  \label{eq:altitude}
+  \Delta h = 44330 \left( 1 - \left( \frac{P}{P_0} \right)^{1/5.255} \right) \quad [\mathrm{m}]
+\end{equation}
+
+녹화가 끝난 뒤 분석하는 추정기는 208관 1층부터 6층까지 걸어서, 또 엘리베이터로 올라가며 잰 층별 높이를 쓴다. 높이가 어떤 층의 기준에서 0.75\,m 안에 약 2초 머무르면 그 층으로 바꾸고, 이동하는 동안에는 마지막으로 확인한 층을 유지한다.
+
+\todo{실시간 층 추정 방법과 기압 드리프트 보정}

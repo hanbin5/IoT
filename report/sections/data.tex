@@ -1,0 +1,37 @@
+% 출처: analysis/stairs.md 1절, README.md 2절
+\section{센서와 데이터}
+\label{sec:data}
+
+\subsection{사용한 센서}
+
+폰이 어떻게 기울어 있어도 되도록, 폰이 알려 주는 중력 방향을 기준으로 가속도를 위아래와 수평으로 나눈다. 표~\ref{tab:sensors}\은 센서마다 무엇을 보는지 정리한 것이다.
+
+\begin{table}[htbp]
+  \centering
+  \caption{센서와 보는 단서}
+  \label{tab:sensors}
+  \begin{tabular}{@{}lp{0.72\linewidth}@{}}
+    \toprule
+    센서 & 보는 단서 \\
+    \midrule
+    기압계 & 높이가 변하는 속도. 오르기와 내려가기를 가르는 가장 확실한 단서지만 늦다. \\
+    가속도계 & 위아래 흔들림의 세기와 걸음 빠르기. 계단에서는 걸음이 느려지고 크게 흔들린다. \\
+    자이로스코프 & 몸을 돌리는 속도. 계단참에서 돌 때 드러난다. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+그림~\ref{fig:stairs-sensors}\은 계단을 오르기 시작할 때 세 센서가 어떻게 변하는지 보여 준다. 가속도는 첫 걸음부터 커지지만 기압으로 잰 높이는 1초가 지나도 0.2\,m만 오른다.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{stairs_sensors.png}
+  \caption{계단을 오르기 시작할 때 기압 높이, 위아래 가속도, 회전 속도의 변화. 안드로이드 녹화 하나다.}
+  \label{fig:stairs-sensors}
+\end{figure}
+
+\subsection{녹화와 라벨}
+
+\todo{녹화 수, 시간, 폰 기종, 들고 있는 위치, 사람 수를 최종 데이터 기준으로 정리}
+
+\todo{라벨 기준 설명: 엘리베이터는 출발부터 도착까지와 문이 열리는 2초 (README.md 5절)}

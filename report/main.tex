@@ -1,0 +1,25 @@
+% 보고서의 시작 파일. 모양은 style.tex, 내용은 sections/에서 고친다.
+% 빌드: python3 report/build.py  →  report/build/report.pdf
+\documentclass[11pt,a4paper]{article}
+\input{style}
+
+\title{스마트폰 센서를 이용한 실내 보행 활동과 층 인식}
+\author{\todo{팀원 이름과 학번}}
+\date{Convergent IoT Project Design \quad \todo{제출일}}
+
+\begin{document}
+\maketitle
+
+% 순서를 바꾸거나 섹션을 더하려면 여기를 고친다.
+\input{sections/intro.tex}
+\input{sections/data.tex}
+\input{sections/method.tex}
+\input{sections/floor.tex}
+\input{sections/results.tex}
+\input{sections/limitations.tex}
+\input{sections/conclusion.tex}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}
