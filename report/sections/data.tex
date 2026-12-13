@@ -24,16 +24,16 @@
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{stairs_sensors.png}
-  \caption{계단을 오르기 시작할 때 기압 높이, 위아래 가속도, 회전 속도의 변화. 안드로이드 녹화 하나다.}
+  \includegraphics[width=\linewidth]{pocket_stairs.png}
+  \caption{앞주머니에 넣은 아이폰의 계단 오르기 신호. 점선은 녹화 전체의 신호로 추정한 시작 시각이다.}
   \label{fig:stairs-sensors}
 \end{figure}
 한편 엘리베이터의 출발과 정차 시점에는 특징적인 수직 가속도 패턴이 관측되었다. 그림~\ref{fig:ride}과 같이 출발 시에는 약 0.5\,m/s\textsuperscript{2}의 수직 가속도가 2.4–3.6초간 지속되며, 정차 시에는 반대 방향의 가속도가 나타난다. 이러한 지속적인 단방향 가속도는 일반적인 보행이나 정지 상태에서 발생하는 일시적인 진동과 구별되므로, 엘리베이터의 출발과 정차를 감지하는 단서로 활용할 수 있다.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{ride_acceleration.png}
-  \caption{엘리베이터 이동 20번의 수직 가속도를 출발과 도착에 맞춰 겹친 그림. 중력을 뺀 값이고, 가는 쪽이 +다.}
+  \includegraphics[width=\linewidth]{pocket_rides.png}
+  \caption{데이터셋의 엘리베이터 이동 3번을 출발과 도착에 맞춰 겹친 그림. 중력을 뺀 수직 가속도를 0.8\,Hz 저역통과 필터로 다듬었고, 가는 쪽이 +다. 검은 선은 중앙값이다.}
   \label{fig:ride}
 \end{figure}
 

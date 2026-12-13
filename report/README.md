@@ -70,11 +70,14 @@ python3 report/build.py watch
 NumPy, SciPy, scikit-learn, Matplotlib을 사용할 수 있는 Python 환경에서 실행한다. 녹화나 모델 파일은 수정하지 않는다.
 
 ```bash
-python report/stages.py --jobs 6    # 표 1--3과 본문의 수치
-python report/figures.py --jobs 6   # report/figures/의 그림 네 장
+python report/stages.py --jobs 6    # 결과 표와 본문의 수치
+python report/figures.py --jobs 6   # report/figures/의 분석 그림 여섯 장
+python report/test_stages.py       # 데이터 선택과 학습 분리 검사
 ```
 
-`stages.py`는 [`analysis/benchmark.py`](../analysis/benchmark.py)의 녹화 선택과 정답을 쓰고, `estimator/measurement/` 바로 아래의 `label.csv`가 있는 녹화 20개를 하나씩 통째로 빼서 SVM을 학습한다. 같은 모델로 해결책을 하나씩 더한 네 단계(SVM, +누적합, +허벅지, +칼만)를 채점해 정확도, 전환 앞뒤 3초를 뺀 정확도, 혼동 행렬(초), 알아채는 시간, 잘못 본 계단 구간, 기종별 정확도를 출력한다. `floor.csv`가 있는 녹화는 층 일치율과, 틀린 구간 중 다음 층을 먼저 보인 구간을 함께 출력한다. 누적합·허벅지·칼만 필터의 기준값은 [`analysis/`](../analysis)의 코드에 고정되어 있으며 같은 녹화로 정한 값이다.
+`stages.py`의 `recording_folders()`가 `label.csv`가 있는 녹화 중 `meta.json`이 `source == "ios-app"`, `placement == "pocket_front"`인 아이폰 앞주머니 녹화 5개를 고른다. 손에 든 녹화와 안드로이드 녹화는 학습과 평가에서 모두 제외하며 원본 파일은 보존한다. `figures.py`도 같은 선택 함수를 사용한다.
+
+정답 처리에는 [`analysis/benchmark.py`](../analysis/benchmark.py)를 그대로 쓴다. 선택한 녹화를 하나씩 통째로 빼고 나머지 4개로 SVM을 다시 학습한다. 같은 모델로 해결책을 하나씩 더한 네 단계(SVM, +누적합, +허벅지, +칼만)를 채점해 정확도, 전환 앞뒤 3초를 뺀 정확도, 혼동 행렬(초), 알아채는 시간, 잘못 본 계단 구간, 녹화별 정확도를 출력한다. `floor.csv`가 있는 녹화는 층 일치율도 출력하지만, 지금 데이터셋에는 `floor.csv`가 없다. 누적합·허벅지·칼만 필터의 기준값은 [`analysis/`](../analysis)의 코드에 고정되어 있으며, 이번 평가 녹화도 참고해 정한 값이다. 이번 데이터 축소에서는 기준값을 바꾸지 않았다.
 
 ## GitHub에서 PDF 받기
 
