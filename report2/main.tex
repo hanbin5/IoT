@@ -1,0 +1,30 @@
+\documentclass[10pt,a4paper]{article}
+\input{style}
+\hypersetup{pdftitle={스마트폰 관성 센서와 기압계를 이용한 실내 동작 인식과 층 추정}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink}스마트폰 관성 센서와 기압계를 이용한\\[4pt]실내 동작 인식과 층 추정}
+% 이곳에 팀원 이름과 학번을 추가한다.
+\end{center}
+\noindent\textbf{\color{sea}초록}\quad
+스마트폰의 관성 측정 장치(IMU)와 기압계로 208관에서 사용자의 동작과 현재 층을 추정했다. 계단에서는 허벅지 움직임으로 먼저 방향을 판정하고 고도 변화로 검증했다. 엘리베이터에서는 수직 가속도를 누적해 출발과 제동을 감지했다. 녹화 20건을 한 건씩 제외하며 평가한 결과, 다섯 상태의 전체 정확도는 90.89\%였다. 층 라벨이 있는 한 건의 층 일치율은 85.33\%였다.
+\par\medskip
+\begingroup
+\linespread{1.23}\selectfont
+\setlength\parskip{1pt}
+\setlength\multicolsep{4pt}
+\begin{multicols}{2}
+\input{sections/intro}
+\columnbreak
+\input{sections/sensors}
+\end{multicols}
+\pic{imu}{1}{23시 19분에 시작한 안드로이드 녹화 중 90--165초 구간. 수직 가속도와 각속도는 반복되는 걸음을 보여 준다. 기압은 그중 일부 구간에서만 뚜렷하게 낮아진다.}
+
+\endgroup
+\newpage
+\input{sections/data}
+\newpage
+\input{sections/method}
+\newpage
+\input{sections/results}
+\end{document}

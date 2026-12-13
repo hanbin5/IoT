@@ -1,0 +1,5 @@
+report2 폴더에서 XeLaTeX와 BibTeX로 빌드합니다. Overleaf에서는 main.tex와 XeLaTeX을 선택하세요.
+xelatex main.tex
+bibtex main
+xelatex main.tex
+xelatex main.tex
