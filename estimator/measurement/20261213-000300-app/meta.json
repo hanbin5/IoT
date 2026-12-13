@@ -1,8 +1,8 @@
 {
   "source": "ios-app",
-  "model": "iPhone17,4",
   "system": "iOS 27.0.1",
-  "placement": "hand_front",
   "startedAt": "2026-12-12T15:03:00Z",
+  "placement": "hand_front",
+  "model": "iPhone17,4",
   "sessionId": "9872BFB6-0E00-4AEF-99AD-634546F8BDB0"
 }
