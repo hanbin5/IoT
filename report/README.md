@@ -2,6 +2,8 @@
 
 고친 뒤 명령 하나로 PDF를 만든다. 결과는 **`report/build/report.pdf`**에 나온다. 명령은 모두 저장소 맨 위 폴더에서 실행한다.
 
+과목 보고서는 [ICML 2026 공식 템플릿](https://icml.cc/Conferences/2026/AuthorInstructions)의 프리프린트 형식(US Letter, 2단, 저자–연도 인용)을 쓴다. [공식 배포본](https://media.icml.cc/Conferences/ICML2026/Styles/icml2026.zip)의 `icml2026.sty`와 `icml2026.bst`는 수정하지 않고, 한국어 글꼴과 보고서용 설정은 `style.tex`에 둔다.
+
 ## 처음 한 번: 설치
 
 파이썬 3.9 이상이 필요하다. TeX Live는 필요 없다.
@@ -38,8 +40,8 @@ python3 report/build.py watch
 | 할 일 | 방법 |
 |---|---|
 | 글 고치기 | `sections/` 안의 파일을 고친다 |
-| 제목, 이름, 섹션 순서 | `main.tex` |
-| 여백, 글꼴, 줄 간격 | `style.tex` |
+| 제목, 이름, 초록, 섹션 순서 | `main.tex` |
+| 한국어 글꼴과 보고서용 설정 | `style.tex` |
 | 섹션 더하기 | `sections/새이름.tex`를 만들고 `main.tex`에 `\input{sections/새이름.tex}`를 넣는다 |
 | 아직 못 쓴 곳 | `\todo{무엇을 쓸지}`. 빌드할 때 몇 개 남았는지 나온다 |
 
@@ -57,10 +59,28 @@ python3 report/build.py watch
 ```
 
 `\은`, `\이`, `\을`처럼 쓰면 앞 번호에 맞춰 '은/는', '이/가', '을/를'이 정해진다.
+그림과 표는 기본적으로 한 단 너비에 맞춘다. 두 단을 모두 쓰려면 `figure*` 또는 `table*`를 쓴다.
 
 **참고문헌**: `references.bib`에 넣고 본문에서 `~\citep{이름}`으로 쓴다. DOI로 실제 문헌인지 확인하고 넣는다.
 
 **숫자**: 문서마다 쓴 녹화와 판단기 버전이 다르다. 서로 다른 문서의 정확도를 한 표에 섞지 말고, 출처 파일을 주석으로 남긴다.
+
+## 실험 수치 재현
+
+NumPy, SciPy, scikit-learn을 사용할 수 있는 Python 환경에서 실행한다.
+
+```bash
+python report/evaluate.py --jobs 2
+```
+
+이 명령은 [`analysis/benchmark.py`](../analysis/benchmark.py)의 녹화 선택·전처리·교차검증을 사용한다. `estimator/measurement/` 바로 아래의 `label.csv`가 있는 녹화는 하나씩 통째로 빼서 평가하고, 나머지 분석 대상은 센서 기록이 겹치는 녹화를 중복 집계하지 않는다. 두 조건에서 동일한 모델을 쓰고 가속도 검출기만 켜거나 끈다. 혼동 행렬의 단위는 초다. 라벨 기준 지연은 네트워크를 제외하며, 센서에서 정한 기준 시각과 비교한 지연은 별도로 출력한다. 녹화나 학습 모델 파일은 수정하지 않는다.
+
+층 순서는 오프라인 추정기를 보정에 사용한 두 기록에 다시 적용해 확인한다. 아래 명령의 `floor_events.csv`에서 각각 `1, 2, 3, 4, 5, 6` 순서를 확인할 수 있다. 이는 독립 층 정확도 검증이 아니다. 오프라인 추정기 의존성은 [`estimator/requirements.txt`](../estimator/requirements.txt)에 있다.
+
+```bash
+python estimator/analyze.py analyze estimator/measurement/stair_up --model estimator/building.json --start-floor 1 --out report/build/stair_up
+python estimator/analyze.py analyze estimator/measurement/ev_up --model estimator/building.json --start-floor 1 --out report/build/ev_up
+```
 
 ## GitHub에서 PDF 받기
 

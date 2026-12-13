@@ -1,27 +1,26 @@
-% 보고서 모양 설정. 제출 양식이 정해지면 이 파일만 고치면 된다.
+% ICML 양식에 한국어 글꼴과 보고서용 기능을 추가한다.
 
 % macOS에서 복사한 한글은 자모가 풀려 있을 때가 있다(NFD). 읽을 때 완성형으로 합친다.
 \XeTeXinputnormalization=1
 
-% --- 종이와 여백 ---
-\usepackage[margin=27mm]{geometry}
-\linespread{1.45}
-\setlength{\parskip}{0.35em}
+% 실제 ICML 심사나 게재로 표시하지 않는 과목 보고서다.
+\usepackage[hyperfootnotes=false]{hyperref}
+\usepackage[preprint]{icml2026}
+\hypersetup{pdfsubject={Convergent IoT Project Design}}
 \setlength{\emergencystretch}{2em}
 
 % --- 글꼴 ---
-% 저장소의 fonts/에 든 글꼴만 쓴다. 컴퓨터에 깔린 글꼴을 쓰면 다른 컴퓨터와 CI에서 결과가 달라진다.
-% 명조로 바꾸려면 아래 세 군데를 UnBatang.ttf / UnBatangBold.ttf로 바꾸고 Path를 지운다.
-% (은바탕은 Tectonic이 알아서 받는다.)
 \usepackage{amsmath}
 \usepackage{fontspec}
 \usepackage[hangul]{kotex}
-\setmainfont{Pretendard-Regular.otf}[Path=fonts/, BoldFont=Pretendard-SemiBold.otf,
-  ItalicFont=Pretendard-Regular.otf, ItalicFeatures={FakeSlant=0.18}]
+% XeTeX에서는 Times 호환 OpenType 글꼴을 Tectonic 번들에서 읽는다.
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,
+  ItalicFont=texgyretermes-italic.otf, BoldItalicFont=texgyretermes-bolditalic.otf]
 % 한글은 기울이지 않는다. 강조할 때는 \emph 대신 \textbf를 쓴다.
 \setmainhangulfont{Pretendard-Regular.otf}[Path=fonts/, BoldFont=Pretendard-SemiBold.otf,
   ItalicFont=Pretendard-Regular.otf]
 \setmonohangulfont{Pretendard-Regular.otf}[Path=fonts/, BoldFont=Pretendard-SemiBold.otf]
+\setmathhangulfont{Pretendard-Regular.otf}[Path=fonts/]
 % Pretendard에는 한자가 없다.
 \setmainhanjafont{UnDotum.ttf}[BoldFont=UnDotumBold.ttf, ItalicFont=UnDotum.ttf]
 
@@ -29,22 +28,12 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage[font=small, labelfont=bf, labelsep=period, skip=6pt]{caption}
 % 파일 이름만 쓰면 이 폴더들에서 차례로 찾는다.
 \graphicspath{{figures/}{../analysis/figures/}}
-% 그림이 한 쪽을 거의 채울 때만 따로 떼고, 나머지는 글과 같은 쪽에 둔다.
-\renewcommand{\topfraction}{0.9}
-\renewcommand{\bottomfraction}{0.8}
-\renewcommand{\textfraction}{0.1}
-\renewcommand{\floatpagefraction}{0.85}
 
 % --- 참고문헌, 링크 ---
-\usepackage[numbers, sort&compress]{natbib}
-\usepackage{xcolor}
-\usepackage[hidelinks, pdfusetitle]{hyperref}
 \urlstyle{same}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
-\AtBeginDocument{\renewcommand{\refname}{참고문헌}}
 
 % --- 아직 쓰지 않은 곳 ---
 % \todo{설명}: 본문에 표시하고, 빌드할 때 몇 개 남았는지 센다.

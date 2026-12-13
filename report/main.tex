@@ -1,14 +1,25 @@
 % 보고서의 시작 파일. 모양은 style.tex, 내용은 sections/에서 고친다.
 % 빌드: python3 report/build.py  →  report/build/report.pdf
-\documentclass[11pt,a4paper]{article}
+\documentclass{article}
 \input{style}
 
-\title{스마트폰 센서를 이용한 실내 보행 활동과 층 인식}
-\author{\todo{팀원 이름과 학번}}
-\date{Convergent IoT Project Design \quad \todo{제출일}}
+\icmltitlerunning{Indoor Walking Activity and Floor Recognition}
 
 \begin{document}
-\maketitle
+\twocolumn[
+  \icmltitle{스마트폰 센서를 이용한 실내 보행 활동과 층 인식}
+  \begin{icmlauthorlist}
+    \icmlauthor{\todo{팀원 이름과 학번}}{course}
+  \end{icmlauthorlist}
+  \icmlaffiliation{course}{Convergent IoT Project Design}
+  \icmlcorrespondingauthor{대표 저자}{\todo{이메일}}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{제출일: \todo{제출일}\newline}
+
+\begin{abstract}
+  스마트폰의 기압계와 관성 센서를 이용해 실내 보행 동작과 현재 층을 추정한다. 기압 변화가 늦게 나타나는 문제를 줄이기 위해 수직 가속도로 엘리베이터의 출발과 도착을 감지하고 기압으로 출발 판단을 확인했다. 라벨 녹화 20개를 하나씩 제외해 평가한 결과, 검출기를 켜면 전체 동작 정확도가 84.04\%에서 84.98\%로 올랐다. 엘리베이터 진입 14번에서 라벨 기준 지연 중앙값은 2.17초에서 0.85초로 줄었다. 층 추정은 보정에 사용한 상승 녹화에서 1--6층의 순서를 재현했으며, 독립 녹화로는 검증하지 않았다.
+\end{abstract}
 
 % 순서를 바꾸거나 섹션을 더하려면 여기를 고친다.
 \input{sections/intro.tex}
@@ -19,7 +30,7 @@
 \input{sections/limitations.tex}
 \input{sections/conclusion.tex}
 
-\bibliographystyle{unsrtnat}
+\bibliographystyle{icml2026}
 \bibliography{references}
 
 \end{document}

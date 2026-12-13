@@ -7,6 +7,7 @@
 pdftotext(poppler)가 있으면 고친 글이 PDF에 실제로 들어갔는지도 본다.
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -67,14 +68,19 @@ class BuildTest(unittest.TestCase):
     # 고치면 PDF에 나온다
 
     def test_edit_shows_up_in_pdf(self):
-        self.add(r"훑어보니 값이 뚜렷했다~\citep{testkey}. 그림~\ref{fig:test}\을 보라." "\n"
+        self.add(r"훑어보니 값이 뚜렷했다~\citep{testkey}. 그림~\ref{fig:test} 참고." "\n"
                  r"\begin{figure}[htbp]\centering\includegraphics[width=5cm]{stairs_example.png}"
                  r"\caption{시험용 그림}\label{fig:test}\end{figure}")
         self.add("@misc{testkey, author={홍길동}, title={시험용 문헌}, year={2026}}", "references.bib")
         self.succeeds()
         text = self.pdf_text()
-        for expected in ("훑어보니값이뚜렷했다[2].그림3을보라.", "그림3.시험용그림", "홍길동.시험용문헌"):
+        caption = re.search(r"Figure(\d+)\.시험용그림", text)
+        self.assertIsNotNone(caption)
+        for expected in (f"훑어보니값이뚜렷했다(홍길동,2026).그림{caption[1]}참고.",
+                         "홍길동.시험용문헌",
+                         "IndoorWalkingActivityandFloorRecognition", "Correspondenceto:"):
             self.assertIn(expected, text)
+        self.assertNotIn("AUTHORERR", text)
 
     def test_decomposed_hangul_is_composed(self):
         self.add(unicodedata.normalize("NFD", "맥에서 복사한 글"))
