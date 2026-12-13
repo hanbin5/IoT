@@ -26,6 +26,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BUILD = HERE / "build"
 PDF = BUILD / "report.pdf"
+SUBMIT = HERE / "main.pdf"  # 팀이 커밋해 공유하는 PDF. 빌드가 성공할 때마다 같은 내용으로 덮어쓴다.
 LOG = BUILD / "report.log"
 TOOLS = HERE / ".tools"
 FIGURES = HERE.parent / "analysis" / "figures"
@@ -259,6 +260,7 @@ def build():
                 errors, notes = check_log(log, read(".blg"))
                 if not errors:
                     os.replace(pdf, PDF)
+                    shutil.copyfile(PDF, SUBMIT)
 
     if errors:
         say(f"\n빌드 실패: 문제 {len(errors)}개")

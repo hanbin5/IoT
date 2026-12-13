@@ -20,6 +20,7 @@ import stages
 from stages import benchmark
 
 OUT = HERE / "figures"
+ZOOM = (138, 154)  # 아래 확대 그림이 보여 줄 구간(초): 계단 오르기 시작 부근
 SHOWN = "20261213-173455-app"  # iPhone in the front pocket with all five activities
 COLORS = {"walk": "#b5b5b5", "stairs_up": "#2a7fe0", "stairs_down": "#f07430", "elevator": "#6a4ce0", "idle": "#e4e4e4"}
 NAMES = {"walk": "걷기", "stairs_up": "계단 오르기", "stairs_down": "계단 내려가기", "elevator": "엘리베이터", "idle": "정지"}
@@ -57,9 +58,13 @@ def sensor_signals(r):
 
 
 def overview(r):
-    """Barometer altitude, vertical acceleration and rotation with the labels behind them."""
+    """Barometer altitude, vertical acceleration and rotation with the labels behind them, and a zoom on the stair start."""
     t, up, spin, tb, alt = sensor_signals(r)
-    fig, axes = plt.subplots(4, 1, figsize=(7.0, 5.4), sharex=True, gridspec_kw={"height_ratios": [3, 3, 3, 0.8]})
+    fig, axes = plt.subplots(5, 1, figsize=(7.0, 6.9), gridspec_kw={"height_ratios": [3, 3, 3, 0.8, 3]})
+    for ax in axes[1:4]:
+        ax.sharex(axes[0])
+    for ax in axes[:3]:
+        ax.tick_params(labelbottom=False)
     for ax, (x, y, title) in zip(axes, ((tb, alt, "① 기압으로 잰 높이 (m)"),
                                         (t, up, "② 수직 가속도 (m/s²)"),
                                         (t, spin, "③ 회전 속도 (°/s)"))):
@@ -67,11 +72,22 @@ def overview(r):
             ax.axvspan(a, b, color=COLORS.get(label, "white"), alpha=0.35, lw=0)
         ax.plot(x, y, color="#222", lw=0.6)
         ax.set_title(title, loc="left", fontsize=9)
-    axes[1].set_ylim(-4, 4)
     bar(axes[3], 0, r["t"], r["truth"])
     axes[3].set_yticks([0], ["라벨"])
     axes[3].spines["left"].set_visible(False)
     axes[3].set_xlabel("녹화를 시작한 뒤 지난 시간 (초)")
+
+    lo, hi = ZOOM
+    zoom = axes[4]
+    for label, a, b in r["segments"]:
+        zoom.axvspan(a, b, color=COLORS.get(label, "white"), alpha=0.35, lw=0)
+    keep = (t >= lo) & (t <= hi)
+    zoom.plot(t[keep], up[keep], color="#222", lw=0.8)
+    zoom.set_xlim(lo, hi)
+    zoom.set_title(f"② 확대: 수직 가속도 (m/s²), {lo}–{hi}초", loc="left", fontsize=9)
+    zoom.set_xlabel("녹화를 시작한 뒤 지난 시간 (초)")
+    bottom, top = axes[1].get_ylim()
+    axes[1].add_patch(plt.Rectangle((lo, bottom), hi - lo, top - bottom, fill=False, ec="#a33", lw=1.2, zorder=5))
     legend(fig)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(OUT / "overview.png")
