@@ -45,8 +45,7 @@ def legend(fig, y=1.0):
                ncol=5, frameon=False, bbox_to_anchor=(0.5, y))
 
 
-def overview(r):
-    """Barometer altitude, vertical acceleration and rotation with the labels behind them."""
+def sensor_signals(r):
     rows, origin = r["rows"], r["rows"][0][0]
     motion = np.array([((n - origin) / 1e9, *x) for n, kind, x in rows if kind == "motion"])
     baro = np.array([((n - origin) / 1e9, x) for n, kind, x in rows if kind == "barometer"])
@@ -54,10 +53,16 @@ def overview(r):
     up = (motion[:, 1:4] * g).sum(1)
     spin = np.degrees(np.linalg.norm(motion[:, 7:10], axis=1))
     alt = 44330 * (1 - (baro[:, 1] / baro[0, 1]) ** 0.190295)
+    return motion[:, 0], up, spin, baro[:, 0], alt
+
+
+def overview(r):
+    """Barometer altitude, vertical acceleration and rotation with the labels behind them."""
+    t, up, spin, tb, alt = sensor_signals(r)
     fig, axes = plt.subplots(4, 1, figsize=(7.0, 5.4), sharex=True, gridspec_kw={"height_ratios": [3, 3, 3, 0.8]})
-    for ax, (x, y, title) in zip(axes, ((baro[:, 0], alt, "① 기압으로 잰 높이 (m)"),
-                                        (motion[:, 0], up, "② 수직 가속도 (m/s²)"),
-                                        (motion[:, 0], spin, "③ 회전 속도 (°/s)"))):
+    for ax, (x, y, title) in zip(axes, ((tb, alt, "① 기압으로 잰 높이 (m)"),
+                                        (t, up, "② 수직 가속도 (m/s²)"),
+                                        (t, spin, "③ 회전 속도 (°/s)"))):
         for label, a, b in r["segments"]:
             ax.axvspan(a, b, color=COLORS.get(label, "white"), alpha=0.35, lw=0)
         ax.plot(x, y, color="#222", lw=0.6)
@@ -71,6 +76,56 @@ def overview(r):
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(OUT / "overview.png")
     plt.close(fig)
+
+
+def stair_signals(records):
+    r, start = next((r, a) for r in records
+                    for a, _, direction, _ in r["climbs"] if direction > 0 and a >= 5)
+    t, up, spin, tb, alt = sensor_signals(r)
+    fig, axes = plt.subplots(3, 1, figsize=(3.4, 3.5), sharex=True)
+    for ax, (x, y, title) in zip(axes, (
+            (tb, alt - np.interp(start, tb, alt), "기압 높이 변화 (m)"),
+            (t, up, "수직 가속도 (m/s²)"), (t, spin, "회전 속도 (°/s)"))):
+        keep = (x >= start - 5) & (x <= start + 13)
+        ax.plot(x[keep] - start, y[keep], lw=0.7, color=COLORS["stairs_up"])
+        ax.axvline(0, color="k", ls=":", lw=0.7)
+        ax.set_title(title, loc="left", fontsize=9)
+    axes[-1].set_xlabel("신호로 추정한 계단 시작부터 지난 시간 (초)")
+    fig.tight_layout()
+    fig.savefig(OUT / "pocket_stairs.png")
+    plt.close(fig)
+    print(f"Stair signal example: {r['name']}, start {start:.1f} s")
+
+
+def ride_overlay(records):
+    import thigh
+    grids = (np.arange(-3, 5.01, 0.1), np.arange(-5, 3.01, 0.1))
+    aligned = ([], [])
+    for r in records:
+        t, up, _, _, _ = sensor_signals(r)
+        grid = np.arange(t[0], t[-1], 1 / thigh.FS)
+        slow = thigh.low(np.interp(grid, t, up), 0.8)
+        for start, stop, direction in r["rides"]:
+            bias = np.median(slow[(grid >= start - 3) & (grid < start - 1)])
+            for i, event in enumerate((start, stop)):
+                x = grids[i] + event
+                if x[0] >= grid[0] and x[-1] <= grid[-1]:
+                    aligned[i].append(direction * (np.interp(x, grid, slow) - bias))
+    fig, axes = plt.subplots(1, 2, figsize=(3.4, 2.5), sharey=True)
+    for ax, x, curves, name in zip(axes, grids, aligned, ("출발", "도착")):
+        if not curves:
+            raise ValueError(f"No complete elevator windows for {name}")
+        ax.plot(x, np.array(curves).T, lw=0.6, color=COLORS["elevator"], alpha=0.3)
+        ax.plot(x, np.median(curves, axis=0), lw=1.5, color="#222")
+        ax.axvline(0, color="k", ls=":", lw=0.7)
+        ax.axhline(0, color="#aaa", lw=0.5)
+        ax.set_title(f"{name} ({len(curves)}회)", fontsize=9)
+        ax.set_xlabel(f"{name}부터 지난 시간 (초)")
+    axes[0].set_ylabel("이동 방향 가속도 (m/s²)")
+    fig.tight_layout()
+    fig.savefig(OUT / "pocket_rides.png")
+    plt.close(fig)
+    print(f"Elevator signal windows: {len(aligned[0])} departures, {len(aligned[1])} arrivals")
 
 
 def thigh_scatter(records):
@@ -131,14 +186,19 @@ def figures(records, models, preds, jobs):
     i = next(k for k, r in enumerate(records) if r["name"] == SHOWN)
     r = records[i]
     overview(r)
+    stair_signals(records)
+    ride_overlay(records)
     thigh_scatter(records)
 
     fig, ax = plt.subplots(figsize=(7.0, 1.9))
     rows = [("정답", r["truth"])] + [(STAGE_NAMES[s], preds[s][i]) for s in stages.STAGES]
+    print(f"Timeline example: {r['name']}")
     for y, (name, labels) in enumerate(rows[::-1]):
         bar(ax, y, r["t"], labels)
         acc = np.mean(labels[r["truth"] != ""] == r["truth"][r["truth"] != ""])
         ax.text(r["t"][-1] + 3, y, "" if name == "정답" else f"{acc:.1%}", va="center", fontsize=8)
+        if name != "정답":
+            print(f"  {name}: {acc:.2%}")
     ax.set_yticks(range(len(rows)), [n for n, _ in rows[::-1]])
     ax.spines["left"].set_visible(False)
     ax.set_xlabel("녹화를 시작한 뒤 지난 시간 (초)")
@@ -203,7 +263,7 @@ def main():
     style()
     OUT.mkdir(exist_ok=True)
     stages.setup()
-    folders = [(f, True) for f in benchmark.rt.labeled_folders()]
+    folders = [(f, True) for f in stages.recording_folders()]
     with Pool(args.jobs, stages.setup) as pool:
         records = [r for r in pool.map(benchmark.load, folders, chunksize=1) if r]
     with Pool(args.jobs, stages.setup, (records,)) as pool:

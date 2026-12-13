@@ -4,6 +4,7 @@ Stages: SVM only, + elevator CUSUM, + thigh angle (barometer height check), + Ka
 """
 
 import argparse
+import json
 import sys
 from multiprocessing import Pool
 from pathlib import Path
@@ -23,6 +24,16 @@ def setup(shared=None):
     global DATA
     benchmark.setup(ANALYSIS / "realtime.py")
     DATA = shared
+
+
+def recording_folders():
+    """The dataset: labeled iPhone recordings made with the phone in the front pocket (training and evaluation)."""
+    out = []
+    for folder in benchmark.rt.labeled_folders():
+        meta = json.loads((folder / "meta.json").read_text(encoding="utf-8-sig"))
+        if meta.get("source") == "ios-app" and meta.get("placement") == "pocket_front":
+            out.append(folder)
+    return out
 
 
 def fit(i):
@@ -96,7 +107,7 @@ def main():
     args = parser.parse_args()
     setup()
     rt = benchmark.rt
-    folders = [(f, True) for f in rt.labeled_folders()]
+    folders = [(f, True) for f in recording_folders()]
     with Pool(args.jobs, setup) as pool:
         records = [r for r in pool.map(benchmark.load, folders, chunksize=1) if r]
     with Pool(args.jobs, setup, (records,)) as pool:
@@ -106,6 +117,8 @@ def main():
     preds = {s: [a for a, _ in flat[k * len(records):(k + 1) * len(records)]] for k, s in enumerate(STAGES)}
     floors = {s: [f for _, f in flat[k * len(records):(k + 1) * len(records)]] for k, s in enumerate(STAGES)}
     print(f"Labeled recordings: {len(records)} ({sum(r['android'] for r in records)} Android)")
+    seconds = sum((r["rows"][-1][0] - r["rows"][0][0]) / 1e9 for r in records)
+    print(f"Front-pocket recording duration: {seconds:.1f} s ({seconds / 60:.1f} min)")
     print("Class order:", ", ".join(rt.OUTPUTS))
     for s in STAGES:
         accuracy, macro, recall, matrix = rt.score(records, preds[s])
@@ -132,14 +145,9 @@ def main():
             d = [x for _, y, x in rt.delays(records, preds[s]) if y == label]
             ok = [x for x in d if np.isfinite(x)]
             print(f"  delay {label}: {np.median(ok) if ok else float('nan'):.2f} s ({len(ok)}/{len(d)})")
-        for name, pick in (("Android", True), ("iPhone", False)):
-            pairs = [(r, p) for r, p in zip(records, preds[s]) if r["android"] == pick]
-            acc, mac, _, _ = rt.score(*zip(*pairs))
-            runs = false_stairs(*zip(*pairs))
-            print(f"  {name} {len(pairs)}: accuracy {acc:.2%}, macro {mac:.2%}; "
-                  f"false stair runs {len(runs)}, total {runs.sum():.1f} s, "
-                  f"median {np.median(runs) if len(runs) else float('nan'):.1f} s, "
-                  f"longest {runs.max() if len(runs) else float('nan'):.1f} s")
+        for r, p in zip(records, preds[s]):
+            keep = r["truth"] != ""
+            print(f"  {r['name']}: accuracy {np.mean(p[keep] == r['truth'][keep]):.2%} over {keep.sum() * rt.HOP:.1f} s")
 
 
 if __name__ == "__main__":

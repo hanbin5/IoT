@@ -1,4 +1,4 @@
-% 출처: report/figures.py, analysis/stairs.md 1절, README.md 3절
+% 출처: report/figures.py (아이폰 앞주머니 녹화 5개)
 \section{녹화한 신호}
 \label{sec:data}
 
@@ -20,20 +20,20 @@
   \item \textbf{엘리베이터}: 흔들림 없이 높이만 13초 동안 약 15\,m 바뀐다.
 \end{itemize}
 
-다만 기압은 늦다. 그림~\ref{fig:stairs-sensors}처럼 계단을 오르기 시작하면 가속도는 첫 걸음부터 커지지만, 기압으로 잰 높이는 1초가 지나도 0.2\,m만 오른다. 아이폰은 OS가 기압을 다듬어 1초에 한 번만 주므로 더 늦다.
+다만 높이 변화를 바로 확인하기는 어렵다. 아이폰은 기압을 약 1초에 한 번만 주고, 그마저 실제보다 늦다. 그림~\ref{fig:stairs-sensors}에서 계단을 오르기 시작하고 3초가 지나도 기압 높이는 0.3\,m밖에 오르지 않았다. 반면 가속도와 회전은 계단을 밟기 전과 거의 같은 모양으로 흔들린다.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{stairs_sensors.png}
-  \caption{계단을 오르기 시작할 때 기압 높이, 위아래 가속도, 회전 속도의 변화. 안드로이드 녹화 하나다.}
+  \includegraphics[width=\linewidth]{pocket_stairs.png}
+  \caption{앞주머니에 넣은 아이폰의 계단 오르기 신호. 점선은 녹화 전체의 신호로 추정한 시작 시각이다.}
   \label{fig:stairs-sensors}
 \end{figure}
 
-엘리베이터는 반대로 가속도에 뚜렷한 모양을 남긴다. 출발하면 약 0.5\,m/s\textsuperscript{2}로 2.4--3.6초 동안 한쪽으로 가속하고, 멈출 때는 반대쪽으로 가속한다(그림~\ref{fig:ride}). 서 있는 사람이 2초 넘게 한쪽으로만 가속하기는 어렵다.
+엘리베이터는 반대로 가속도에 뚜렷한 모양을 남긴다. 출발하면 약 0.5\,m/s\textsuperscript{2}까지 한쪽으로 가속하고, 멈출 때는 반대쪽으로 가속한다(그림~\ref{fig:ride}). 이런 지속적인 가속을 출발과 도착을 찾는 단서로 쓴다.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{ride_acceleration.png}
-  \caption{엘리베이터 이동 20번의 수직 가속도를 출발과 도착에 맞춰 겹친 그림. 중력을 뺀 값이고, 가는 쪽이 +다.}
+  \includegraphics[width=\linewidth]{pocket_rides.png}
+  \caption{데이터셋의 엘리베이터 이동 3번을 출발과 도착에 맞춰 겹친 그림. 중력을 뺀 수직 가속도를 0.8\,Hz 저역통과 필터로 다듬었고, 가는 쪽이 +다. 검은 선은 중앙값이다.}
   \label{fig:ride}
 \end{figure}
