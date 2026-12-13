@@ -10,7 +10,7 @@
 python3 report/build.py setup
 ```
 
-[Tectonic](https://tectonic-typesetting.github.io) 0.17.0을 `report/.tools/`에 받는다(macOS, Linux, Windows). 이미 `brew install tectonic`으로 설치했다면 건너뛰어도 된다. 첫 빌드는 LaTeX 패키지를 내려받느라 인터넷이 필요하고 조금 오래 걸린다. 글꼴은 저장소에 들어 있다.
+[Tectonic](https://tectonic-typesetting.github.io) 0.17.0을 `report/.tools/`에 받는다(macOS, Linux, Windows). 이미 `brew install tectonic`으로 설치했다면 건너뛰어도 된다. 첫 빌드는 LaTeX 패키지(약 50 MB)를 내려받느라 인터넷이 필요하고 3분쯤 걸린다. 그 뒤로는 2초쯤이고 인터넷 없이도 된다. 글꼴은 저장소에 들어 있다.
 
 ## 빌드
 

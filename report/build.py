@@ -200,6 +200,17 @@ def latex_error(output, log):
 
 # --- 빌드 -----------------------------------------------------------------
 
+def run_tectonic(command):
+    process = subprocess.Popen(command, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    lines, downloading = [], False
+    for line in process.stdout:
+        lines.append(line.decode("utf-8", "replace"))
+        if not downloading and "downloading" in lines[-1]:
+            downloading = True
+            say("처음 쓰는 LaTeX 패키지를 받고 있어요. 첫 빌드는 몇 분 걸릴 수 있어요.")
+    return process.wait(), "".join(lines)
+
+
 def build():
     started = time.time()
     tectonic = find_tectonic()
@@ -209,10 +220,8 @@ def build():
     # 매번 빈 폴더에서 시작해 이전 빌드의 찌꺼기가 결과를 바꾸지 않게 한다.
     with tempfile.TemporaryDirectory(dir=BUILD, prefix="tmp-") as work:
         if not errors:
-            run = subprocess.run(
-                [tectonic, "-X", "compile", "--bundle", BUNDLE, "--keep-logs", "--outdir", work, "main.tex"],
-                cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-            output = run.stdout.decode("utf-8", "replace")
+            code, output = run_tectonic(
+                [tectonic, "-X", "compile", "--bundle", BUNDLE, "--keep-logs", "--outdir", work, "main.tex"])
 
             def read(suffix):
                 path = Path(work, "main" + suffix)
@@ -221,7 +230,7 @@ def build():
             log = read(".log")
             LOG.write_text(log or output, "utf-8")
             pdf = Path(work, "main.pdf")
-            if run.returncode != 0:
+            if code != 0:
                 errors.append(latex_error(output, log))
             elif not pdf.exists() or not log:
                 errors.append("PDF나 로그가 만들어지지 않았어요.\n" + output[-1500:])
