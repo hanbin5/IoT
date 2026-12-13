@@ -67,20 +67,14 @@ python3 report/build.py watch
 
 ## 실험 수치 재현
 
-NumPy, SciPy, scikit-learn을 사용할 수 있는 Python 환경에서 실행한다.
+NumPy, SciPy, scikit-learn, Matplotlib을 사용할 수 있는 Python 환경에서 실행한다. 녹화나 모델 파일은 수정하지 않는다.
 
 ```bash
-python report/evaluate.py --jobs 2
+python report/stages.py --jobs 6    # 표 1--3과 본문의 수치
+python report/figures.py --jobs 6   # report/figures/의 그림 네 장
 ```
 
-이 명령은 [`analysis/benchmark.py`](../analysis/benchmark.py)의 녹화 선택·전처리·교차검증을 사용한다. `estimator/measurement/` 바로 아래의 `label.csv`가 있는 녹화는 하나씩 통째로 빼서 평가하고, 나머지 분석 대상은 센서 기록이 겹치는 녹화를 중복 집계하지 않는다. 두 조건에서 동일한 모델을 쓰고 가속도 검출기만 켜거나 끈다. 혼동 행렬의 단위는 초다. 라벨 기준 지연은 네트워크를 제외하며, 센서에서 정한 기준 시각과 비교한 지연은 별도로 출력한다. 녹화나 학습 모델 파일은 수정하지 않는다.
-
-층 순서는 오프라인 추정기를 보정에 사용한 두 기록에 다시 적용해 확인한다. 아래 명령의 `floor_events.csv`에서 각각 `1, 2, 3, 4, 5, 6` 순서를 확인할 수 있다. 이는 독립 층 정확도 검증이 아니다. 오프라인 추정기 의존성은 [`estimator/requirements.txt`](../estimator/requirements.txt)에 있다.
-
-```bash
-python estimator/analyze.py analyze estimator/measurement/stair_up --model estimator/building.json --start-floor 1 --out report/build/stair_up
-python estimator/analyze.py analyze estimator/measurement/ev_up --model estimator/building.json --start-floor 1 --out report/build/ev_up
-```
+`stages.py`는 [`analysis/benchmark.py`](../analysis/benchmark.py)의 녹화 선택과 정답을 쓰고, `estimator/measurement/` 바로 아래의 `label.csv`가 있는 녹화 20개를 하나씩 통째로 빼서 SVM을 학습한다. 같은 모델로 해결책을 하나씩 더한 네 단계(SVM, +누적합, +허벅지, +칼만)를 채점해 정확도, 전환 앞뒤 3초를 뺀 정확도, 혼동 행렬(초), 알아채는 시간, 잘못 본 계단 구간, 기종별 정확도를 출력한다. `floor.csv`가 있는 녹화는 층 일치율과, 틀린 구간 중 다음 층을 먼저 보인 구간을 함께 출력한다. 누적합·허벅지·칼만 필터의 기준값은 [`analysis/`](../analysis)의 코드에 고정되어 있으며 같은 녹화로 정한 값이다.
 
 ## GitHub에서 PDF 받기
 

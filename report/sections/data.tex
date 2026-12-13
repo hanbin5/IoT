@@ -1,38 +1,39 @@
-% 출처: analysis/stairs.md 1절, README.md 2절
-\section{센서와 데이터}
+% 출처: report/figures.py, analysis/stairs.md 1절, README.md 3절
+\section{녹화한 신호}
 \label{sec:data}
 
-\subsection{사용한 센서}
+그림~\ref{fig:overview}\은 아이폰을 앞주머니에 넣고 다섯 동작을 모두 한 녹화다. 배경색은 녹화하면서 누른 라벨이다.
 
-폰이 어떻게 기울어 있어도 되도록, 폰이 알려 주는 중력 방향을 기준으로 가속도를 위아래와 수평으로 나눈다. 표~\ref{tab:sensors}\은 센서마다 무엇을 보는지 정리한 것이다.
-
-\begin{table}[htbp]
+\begin{figure*}[t]
   \centering
-  \caption{센서와 보는 단서}
-  \label{tab:sensors}
-  \begin{tabular}{@{}lp{0.72\linewidth}@{}}
-    \toprule
-    센서 & 보는 단서 \\
-    \midrule
-    기압계 & 높이가 변하는 속도. 오르기와 내려가기를 가르는 가장 확실한 단서지만 늦다. \\
-    가속도계 & 위아래 흔들림의 세기와 걸음 빠르기. 계단에서는 걸음이 느려지고 크게 흔들린다. \\
-    자이로스코프 & 몸을 돌리는 속도. 계단참에서 돌 때 드러난다. \\
-    자력계 & 자기장 세기의 변화. 엘리베이터 탑승 판단에 보조로 쓴다. \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+  \includegraphics[width=0.85\linewidth]{overview.png}
+  \caption{아이폰을 앞주머니에 넣고 녹화한 5분. 위에서부터 기압으로 잰 높이, 중력을 뺀 수직 가속도, 회전 속도이고, 배경색과 맨 아래 막대가 라벨이다.}
+  \label{fig:overview}
+\end{figure*}
 
-그림~\ref{fig:stairs-sensors}\은 계단을 오르기 시작할 때 세 센서가 어떻게 변하는지 보여 준다. 가속도는 첫 걸음부터 커지지만 기압으로 잰 높이는 1초가 지나도 0.2\,m만 오른다.
+동작마다 신호가 눈에 띄게 다르다.
+
+\begin{itemize}
+  \item \textbf{정지}: 가속도와 회전이 거의 0이다.
+  \item \textbf{걷기}: 가속도와 회전이 걸음마다 크게 흔들리지만 높이는 그대로다.
+  \item \textbf{계단}: 걷기처럼 흔들리면서 높이가 한 층에 약 3.5\,m씩 오르거나 내려간다.
+  \item \textbf{엘리베이터}: 흔들림 없이 높이만 13초 동안 약 15\,m 바뀐다.
+\end{itemize}
+
+다만 기압은 늦다. 그림~\ref{fig:stairs-sensors}처럼 계단을 오르기 시작하면 가속도는 첫 걸음부터 커지지만, 기압으로 잰 높이는 1초가 지나도 0.2\,m만 오른다. 아이폰은 OS가 기압을 다듬어 1초에 한 번만 주므로 더 늦다.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.92\linewidth]{stairs_sensors.png}
+  \includegraphics[width=\linewidth]{stairs_sensors.png}
   \caption{계단을 오르기 시작할 때 기압 높이, 위아래 가속도, 회전 속도의 변화. 안드로이드 녹화 하나다.}
   \label{fig:stairs-sensors}
 \end{figure}
 
-\subsection{녹화와 라벨}
+엘리베이터는 반대로 가속도에 뚜렷한 모양을 남긴다. 출발하면 약 0.5\,m/s\textsuperscript{2}로 2.4--3.6초 동안 한쪽으로 가속하고, 멈출 때는 반대쪽으로 가속한다(그림~\ref{fig:ride}). 서 있는 사람이 2초 넘게 한쪽으로만 가속하기는 어렵다.
 
-기압과 관성 신호가 있는 고유 녹화 71개(약 141분)를 분석했다. 이 중 동작 라벨이 있는 20개는 총 71.4분이다. 라벨 녹화는 iPhone17,4 15개와 Samsung SM-S942N 5개다. 메타데이터에서 휴대 방식을 확인할 수 있는 것은 손에 든 10개와 앞주머니에 넣은 5개이며, 나머지 5개에는 휴대 위치가 기록되지 않았다. 참가자 식별자가 일관되게 기록되지 않아 고유 참가자 수는 확인하지 못했다.
-
-엘리베이터는 출발부터 도착까지와 문이 열리는 2초를 합쳐 라벨링했다. 탑승한 뒤 출발을 기다리는 시간은 정지로 둔다. 출발과 도착의 정답 시각은 녹화가 끝난 뒤 기압과 가속도 기록을 함께 보고 정했으며, 실시간 판단에는 이 정답을 입력하지 않는다.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{ride_acceleration.png}
+  \caption{엘리베이터 이동 20번의 수직 가속도를 출발과 도착에 맞춰 겹친 그림. 중력을 뺀 값이고, 가는 쪽이 +다.}
+  \label{fig:ride}
+\end{figure}
