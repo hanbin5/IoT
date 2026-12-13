@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (MiKTeX 25.4) (preloaded format=xelatex 2026.12.13)  13 DEC 2026 21:12
+This is XeTeX, Version 3.141592653-2.6-0.999997 (MiKTeX 25.4) (preloaded format=xelatex 2026.12.13)  13 DEC 2026 21:18
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -694,12 +694,7 @@ Package fontspec Info:
 
 REPORT-TODO
 REPORT-TODO
-REPORT-TODO
 (sections/intro.tex
-
-LaTeX Warning: Reference `fig:iphone-app' on page 1 undefined on input line 16.
-
-
 File: figures/iPhone.PNG Graphic file (type bmp)
 <figures/iPhone.PNG>
 ) (sections/data.tex
@@ -720,7 +715,11 @@ File: figures/pocket_stairs.png Graphic file (type bmp)
 File: figures/pocket_rides.png Graphic file (type bmp)
 <figures/pocket_rides.png>
 )
-(sections/method.tex [2] [3]) (sections/problems.tex [4]
+(sections/method.tex [2]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [3]
+[4]) (sections/problems.tex
 
 Package natbib Warning: Citation `tanigawa2008' on page 5 undefined on input li
 ne 10.
@@ -735,19 +734,15 @@ Package natbib Warning: Citation `song2014' on page 5 undefined on input line 3
 Package natbib Warning: Citation `decock2021' on page 5 undefined on input line
  34.
 
+[5]
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
-
-
-Package natbib Warning: Citation `munoz2015' on page 5 undefined on input line 
+Package natbib Warning: Citation `munoz2015' on page 6 undefined on input line 
 51.
 
 
-Package natbib Warning: Citation `morino2021' on page 5 undefined on input line
+Package natbib Warning: Citation `morino2021' on page 6 undefined on input line
  53.
 
-[5]
 File: figures/thigh_angle.png Graphic file (type bmp)
 <figures/thigh_angle.png>
 ) (sections/results.tex
@@ -755,17 +750,11 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 
 File: figures/stages_timeline.png Graphic file (type bmp)
 <figures/stages_timeline.png>
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
  [6]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
-)
-(sections/conclusion.tex
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
  [7])
+(sections/conclusion.tex)
 No file main.bbl.
 
 Package natbib Warning: There were undefined citations.
@@ -775,21 +764,14 @@ Package natbib Warning: There were undefined citations.
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-11-06>
  ***********
-
-
-LaTeX Warning: There were undefined references.
-
-
-LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
-
 Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 17948 strings out of 402987
- 313449 string characters out of 5449144
- 794744 words of memory out of 5000000
- 46419 multiletter control sequences out of 15000+600000
+ 17946 strings out of 402987
+ 313387 string characters out of 5449144
+ 794920 words of memory out of 5000000
+ 46417 multiletter control sequences out of 15000+600000
  631250 words of font info for 106 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
  78i,11n,96p,457b,2825s stack positions out of 10000i,1000n,20000p,200000b,200000s

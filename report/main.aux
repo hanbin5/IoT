@@ -9,26 +9,26 @@
 \newlabel{sec:data}{{2}{2}{}{section.2}{}}
 \newlabel{sec:method}{{3}{2}{}{section.3}{}}
 \newlabel{fig:overview}{{2}{3}{아이폰을 앞주머니에 넣고 녹화한 5분. 위에서부터 기압으로 잰 상대높이, 중력을 뺀 수직 가속도, 회전 속도이고, 아래 막대는 라벨이다. 맨 아래는 수직가속도의 일부 구간을 확대하여 보여준다}{figure.caption.3}{}}
-\newlabel{fig:stairs-sensors}{{3}{3}{앞주머니에 넣은 아이폰의 계단 오르기 신호. 점선은 녹화 전체의 신호로 추정한 시작 시각이다}{figure.caption.4}{}}
-\newlabel{fig:ride}{{4}{3}{데이터셋의 엘리베이터 이동 3번을 출발과 도착에 맞춰 겹친 그림. 중력을 뺀 수직 가속도를 0.8\,Hz 저역통과 필터로 다듬었고, 가는 쪽이 +다. 검은 선은 중앙값이다}{figure.caption.5}{}}
-\newlabel{fig:pipeline}{{5}{4}{기본 판단기의 처리 순서}{figure.caption.6}{}}
+\newlabel{fig:stairs-sensors}{{3}{4}{앞주머니에 넣은 아이폰의 계단 오르기 신호. 점선은 녹화 전체의 신호로 추정한 시작 시각이다}{figure.caption.4}{}}
+\newlabel{fig:ride}{{4}{4}{데이터셋의 엘리베이터 이동 3번을 출발과 도착에 맞춰 겹친 그림. 중력을 뺀 수직 가속도를 0.8\,Hz 저역통과 필터로 다듬었고, 가는 쪽이 +다. 검은 선은 중앙값이다}{figure.caption.5}{}}
+\newlabel{fig:pipeline}{{5}{4}{기본 추정기의 처리 순서}{figure.caption.6}{}}
 \newlabel{sec:floor}{{3.3}{4}{}{subsection.3.3}{}}
 \newlabel{eq:altitude}{{1}{4}{}{equation.1}{}}
 \citation{tanigawa2008}
 \citation{song2014,decock2021}
-\citation{munoz2015}
-\citation{morino2021}
 \newlabel{sec:problems}{{4}{5}{}{section.4}{}}
 \newlabel{sec:kalman}{{4.1}{5}{}{subsection.4.1}{}}
 \newlabel{eq:kalman}{{2}{5}{}{equation.2}{}}
-\newlabel{sec:elevator}{{4.2}{5}{}{subsection.4.2}{}}
 \newlabel{fig:kalman}{{6}{5}{평지를 걷다가 계단 오르기로 잘못 본 순간(아이폰, 주머니). 위는 기압 높이와 칼만 필터 높이, 아래는 정답과 두 확인 방법의 판단이다. 점선은 계단이라고 한 시각과 칼만 필터가 판단을 취소한 시각이다}{figure.caption.7}{}}
+\newlabel{sec:elevator}{{4.2}{5}{}{subsection.4.2}{}}
 \newlabel{eq:cusum}{{3}{5}{}{equation.3}{}}
-\newlabel{sec:thigh}{{4.3}{5}{}{subsection.4.3}{}}
-\newlabel{fig:thigh}{{7}{6}{주머니 녹화의 걸음마다, 평지 기준보다 더 들린 각도와 덜 젖혀진 각도. 녹화 전체를 본 오프라인 계산이다. 점선은 실시간 판단 기준이다}{figure.caption.8}{}}
-\newlabel{tab:stages}{{2}{6}{단계별 정확도와 동작별 재현율(\%). 각 단계는 왼쪽 단계에 해결책 하나를 더한 것이다. 전환 제외는 라벨이 바뀌는 시각 앞뒤 3초를 빼고 잰 정확도다}{table.caption.9}{}}
+\citation{munoz2015}
+\citation{morino2021}
+\newlabel{sec:thigh}{{4.3}{6}{}{subsection.4.3}{}}
 \newlabel{sec:results}{{5}{6}{}{section.5}{}}
+\newlabel{fig:thigh}{{7}{6}{주머니 녹화의 걸음마다, 평지 기준보다 더 들린 각도와 덜 젖혀진 각도. 녹화 전체를 본 오프라인 계산이다. 점선은 실시간 판단 기준이다}{figure.caption.8}{}}
 \newlabel{fig:timeline}{{8}{7}{녹화 하나의 정답과 단계별 판단. 이 녹화의 정확도는 SVM 66.3\%, +누적합 67.5\%, +허벅지 82.5\%, +칼만 85.4\%다}{figure.caption.10}{}}
+\newlabel{tab:stages}{{2}{7}{단계별 정확도와 동작별 재현율(\%). 각 단계는 왼쪽 단계에 해결책 하나를 더한 것이다. 전환 제외는 라벨이 바뀌는 시각 앞뒤 3초를 빼고 잰 정확도다}{table.caption.9}{}}
 \newlabel{tab:delay}{{3}{7}{동작이 바뀐 뒤 알아채기까지의 시간(초, 중앙값). 동작명 뒤 괄호는 전체 전환 수, 수치 뒤 괄호는 알아챈 전환 수다}{table.caption.11}{}}
 \bibstyle{icml2026}
 \bibdata{references}
