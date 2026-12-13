@@ -41,6 +41,11 @@ DOWNLOADS = {  # (운영체제, CPU): (파일, SHA-256)
     ("Linux", "aarch64"): ("aarch64-unknown-linux-musl.tar.gz", "b10954a95404f3ab2328d2fa59a5ebab8e657f893fab096f98be8db7c0c979b8"),
     ("Windows", "AMD64"): ("x86_64-pc-windows-msvc.zip", "f61ce51f0b0ade1015b7de7ef368541c5424e9756ecbd0d7af97d6d48030845f"),
 }
+# 리눅스용 정적 tectonic에는 한국어 줄바꿈 데이터가 빠져 있어 따로 받아 옆에 둔다.
+# 버전은 tectonic에 들어 있는 ICU(71)와 같아야 한다.
+ICU_DATA = "icudt71l.dat"
+ICU_URL = "https://github.com/unicode-org/icu/releases/download/release-71-1/icu4c-71_1-data-bin-l.zip"
+ICU_SHA256 = "a55588cb4064202b2d840e66c6147d48940795e30d9da11c1a5fc068b8b9a993"
 BINARY = "tectonic.exe" if os.name == "nt" else "tectonic"
 WATCHED = {".tex", ".bib", ".bst", ".sty", ".cls", ".png", ".jpg", ".jpeg", ".pdf", ".otf", ".ttf"}
 
@@ -57,26 +62,35 @@ def show(path):
 
 # --- tectonic 준비 ---------------------------------------------------------
 
-def setup():
-    key = (platform.system(), platform.machine())
-    if key not in DOWNLOADS:
-        sys.exit(f"이 컴퓨터({key[0]} {key[1]})용 파일이 없어요. tectonic {TECTONIC}을 직접 설치해 주세요.")
-    target, sha256 = DOWNLOADS[key]
-    url = RELEASE.format(v=TECTONIC, target=target)
-    say(f"tectonic {TECTONIC} 받는 중: {url}")
+def download(url, sha256):
+    say(f"받는 중: {url}")
     with urllib.request.urlopen(url, timeout=120) as response:
         data = response.read()
     if hashlib.sha256(data).hexdigest() != sha256:
         sys.exit("받은 파일이 예상과 달라요(SHA-256 불일치). 설치하지 않았어요.")
-    if target.endswith(".zip"):
-        binary = zipfile.ZipFile(io.BytesIO(data)).read(BINARY)
-    else:
-        binary = tarfile.open(fileobj=io.BytesIO(data)).extractfile(BINARY).read()
+    return io.BytesIO(data)
+
+
+def install(name, data):
     TOOLS.mkdir(exist_ok=True)
-    partial = TOOLS / (BINARY + ".part")
-    partial.write_bytes(binary)
+    partial = TOOLS / (name + ".part")
+    partial.write_bytes(data)
     partial.chmod(0o755)
-    partial.replace(TOOLS / BINARY)
+    partial.replace(TOOLS / name)
+
+
+def setup():
+    key = (platform.system(), platform.machine())
+    if key not in DOWNLOADS:
+        sys.exit(f"이 컴퓨터({key[0]} {key[1]})용 파일이 없어요. tectonic {TECTONIC}을 직접 설치해 주세요.")
+    if key[0] == "Linux":
+        install(ICU_DATA, zipfile.ZipFile(download(ICU_URL, ICU_SHA256)).read(ICU_DATA))
+    target, sha256 = DOWNLOADS[key]
+    archive = download(RELEASE.format(v=TECTONIC, target=target), sha256)
+    if target.endswith(".zip"):
+        install(BINARY, zipfile.ZipFile(archive).read(BINARY))
+    else:
+        install(BINARY, tarfile.open(fileobj=archive).extractfile(BINARY).read())
     say(f"설치했어요: {show(TOOLS / BINARY)}")
 
 
@@ -187,6 +201,9 @@ def check_unused():
 
 def latex_error(output, log):
     """컴파일이 멈췄을 때 사람이 볼 부분만 고른다."""
+    if "failed to create linebreak iterator" in output:
+        return ("이 tectonic에는 한국어 줄바꿈 데이터가 없어요. "
+                "python3 report/build.py setup 을 실행한 뒤 다시 빌드해 주세요.")
     head = [line[7:] for line in output.splitlines() if line.startswith("error: ")
             and "something bad happened" not in line and "unrecoverable" not in line]
     at = re.search(r"^! .*?(?=\n\n|\nNo pages|\nOutput written|\Z)", unwrap(log), re.M | re.S)
@@ -201,7 +218,11 @@ def latex_error(output, log):
 # --- 빌드 -----------------------------------------------------------------
 
 def run_tectonic(command):
-    process = subprocess.Popen(command, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    env = dict(os.environ)
+    beside = Path(command[0]).parent
+    if (beside / ICU_DATA).exists():
+        env["ICU_DATA"] = str(beside)
+    process = subprocess.Popen(command, cwd=HERE, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     lines, downloading = [], False
     for line in process.stdout:
         lines.append(line.decode("utf-8", "replace"))
