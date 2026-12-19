@@ -40,3 +40,9 @@
 \definecolor{todo}{HTML}{A33B20}
 \DeclareRobustCommand{\todo}[1]{\typeout{REPORT-TODO}{\color{todo}[TODO: #1]}}
 \pdfstringdefDisableCommands{\def\todo#1{[TODO: #1]}}
+
+% --- 첫 쪽 각주 ---
+% 소속, 교신저자, Preprint 날짜를 찍는 첫 쪽 각주는 쓰지 않는다.
+\makeatletter
+\renewcommand{\printAffiliationsAndNotice}[1]{\global\icml@noticeprintedtrue}
+\makeatother
