@@ -42,7 +42,17 @@
 \pdfstringdefDisableCommands{\def\todo#1{[TODO: #1]}}
 
 % --- 첫 쪽 각주 ---
-% 소속, 교신저자, Preprint 날짜를 찍는 첫 쪽 각주는 쓰지 않는다.
+% 양식의 각주에서 교신저자와 날짜를 뺀다. 소속과 "Preprint."만 찍는다.
+% 기본 정의는 \icmlcorrespondingauthor가 없으면 AUTHORERR를 찍는다.
 \makeatletter
-\renewcommand{\printAffiliationsAndNotice}[1]{\global\icml@noticeprintedtrue}
+\renewcommand{\printAffiliationsAndNotice}[1]{\global\icml@noticeprintedtrue%
+  \stepcounter{@affiliationcounter}%
+  {\let\thefootnote\relax\footnotetext{\hspace*{-\footnotesep}%
+      \forloop{@affilnum}{1}{\value{@affilnum} < \value{@affiliationcounter}}{%
+        \textsuperscript{\arabic{@affilnum}}\csname @affilname\the@affilnum\endcsname}.%
+      \ \\
+      \textit{Preprint.}%
+    }%
+  }%
+}
 \makeatother

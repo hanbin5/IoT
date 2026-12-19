@@ -78,9 +78,10 @@ class BuildTest(unittest.TestCase):
         self.assertIsNotNone(caption)
         for expected in (f"훑어보니값이뚜렷했다(홍길동,2026).그림{caption[1]}참고.",
                          "홍길동.시험용문헌",
-                         "IndoorWalkingActivityandFloorRecognition"):
+                         "IndoorWalkingActivityandFloorRecognition",
+                         "ConvergentIoTProjectDesign.", "Preprint."):
             self.assertIn(expected, text)
-        for unexpected in ("AUTHORERR", "Correspondenceto:", "Preprint."):
+        for unexpected in ("AUTHORERR", "Correspondenceto:", "Preprint.2026"):
             self.assertNotIn(unexpected, text)
 
     def test_decomposed_hangul_is_composed(self):
