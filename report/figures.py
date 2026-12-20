@@ -15,6 +15,7 @@ import numpy as np
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
+OVERVIEW = False  # --overview일 때만 overview.png를 다시 그린다
 sys.path.insert(0, str(HERE))
 import stages
 from stages import benchmark
@@ -201,7 +202,9 @@ def figures(records, models, preds, jobs):
     rt = benchmark.rt
     i = next(k for k, r in enumerate(records) if r["name"] == SHOWN)
     r = records[i]
-    overview(r)
+    # overview.png는 임재형이 손으로 다듬은 그림(f77f4f1)을 쓴다. 다시 그리면 덮어쓰므로 --overview일 때만 그린다.
+    if OVERVIEW:
+        overview(r)
     stair_signals(records)
     ride_overlay(records)
     thigh_scatter(records)
@@ -275,7 +278,11 @@ def figures(records, models, preds, jobs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--overview", action="store_true",
+                        help="overview.png도 다시 그린다 (임재형이 다듬은 그림을 덮어쓴다)")
     args = parser.parse_args()
+    global OVERVIEW
+    OVERVIEW = args.overview
     style()
     OUT.mkdir(exist_ok=True)
     stages.setup()

@@ -36,6 +36,35 @@ def recording_folders():
     return out
 
 
+def android_folders():
+    """Labeled Android recordings by another person and phone: used only as a held-out test."""
+    return [f for f in benchmark.rt.labeled_folders() if not f.name.endswith("-app")]
+
+
+def android_test(records, jobs):
+    """Train once on all iPhone recordings, then score every stage on the Android recordings."""
+    rt = benchmark.rt
+    with Pool(jobs, setup) as pool:
+        other = [r for r in pool.map(benchmark.load, [(f, True) for f in android_folders()], chunksize=1) if r]
+    model = rt.train(records)
+    with Pool(jobs, setup, (other,)) as pool:
+        flat = pool.map(run, [(i, model, s) for s in STAGES for i in range(len(other))], chunksize=1)
+    n = len(other)
+    print(f"\n=== Android test: {n} recordings, {sum((r['truth'] != '').sum() for r in other) * rt.HOP:.1f} s scored")
+    for k, s in enumerate(STAGES):
+        preds = [a for a, _ in flat[k * n:(k + 1) * n]]
+        accuracy, macro, recall, _ = rt.score(other, preds)
+        far, _, _, _ = rt.score(other, preds, margin=3.0)
+        runs = false_stairs(other, preds)
+        print(f"[{s}] accuracy {accuracy:.2%}; macro recall {macro:.2%}; away from transitions {far:.2%}")
+        print("Recall (%):", (100 * recall).round(2))
+        print(f"False stair runs: {len(runs)}, total {runs.sum():.1f} s, longest {runs.max() if len(runs) else 0:.1f} s")
+        for label in rt.OUTPUTS:
+            d = [x for _, y, x in rt.delays(other, preds) if y == label]
+            ok = [x for x in d if np.isfinite(x)]
+            print(f"  delay {label}: {np.median(ok) if ok else float('nan'):.2f} s ({len(ok)}/{len(d)})")
+
+
 def fit(i):
     return benchmark.rt.train([r for j, r in enumerate(DATA) if j != i])
 
@@ -104,6 +133,7 @@ def floor_check(r, floor):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--android", action="store_true", help="also test on the Android recordings (another person and phone)")
     args = parser.parse_args()
     setup()
     rt = benchmark.rt
@@ -148,6 +178,8 @@ def main():
         for r, p in zip(records, preds[s]):
             keep = r["truth"] != ""
             print(f"  {r['name']}: accuracy {np.mean(p[keep] == r['truth'][keep]):.2%} over {keep.sum() * rt.HOP:.1f} s")
+    if args.android:
+        android_test(records, args.jobs)
 
 
 if __name__ == "__main__":
